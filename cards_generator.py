@@ -110,11 +110,11 @@ def generate_furniture_catalog(n=1000, batch_size=32):
         time.sleep(10)
 
     os.makedirs("data", exist_ok=True)
-    filename = "data/furniture_catalog_full.json"
+    filename = "data/furniture_catalog_full-1.json"
     with open(filename, "w", encoding="utf-8") as f:
         json.dump(final_catalog, f, ensure_ascii=False, indent=4)
 
     print(f"Всё готово! Успешно сгенерировано {len(final_catalog)} товаров. Сохранено в файл {filename}")
 
 if __name__ == "__main__":
-    generate_furniture_catalog(n=20, batch_size=4)
+    generate_furniture_catalog(n=100, batch_size=20)

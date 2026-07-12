@@ -1,10 +1,12 @@
 import json
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any
 import chromadb
 from chromadb.utils import embedding_functions
 from google import genai
 from google.genai import types
+from sympy import false
 
+from schemas.recommendations import UserContext
 from config import (
     CHROMA_DB_PATH,
     COLLECTION_NAME,
@@ -60,17 +62,42 @@ class FurnitureRecommender:
             logger.error(f"Не удалось настроить API Gemini: {ex}", exc_info=True)
             raise
 
+    @staticmethod
+    def __generate_prompt(**kwargs) -> str:
+        prompt = f"""
+        Клиент ищет мебель по следующему запросу: "{kwargs.get('user_query', "точный запрос отстутствует")}"
+
+        Контекст клиента:
+        - Уже купил ранее: {kwargs.get('history_str', "нет данных")}
+        - Сейчас в корзине: {kwargs.get('cart_str', "нет данных")}
+
+        Ниже представлены наиболее подходящие товары из нашего актуального каталога:
+        {kwargs.get('catalog_context', "нет данных")}
+        """
+
+        similar = bool(kwargs.get("similar", False))
+
+        if similar:
+            prompt += """
+                    Твоя задача:
+                    1. Проанализируй запрос клиента и сопоставь его с предложенными товарами.
+                    2. Напиши краткий, чёткий, структурированный, деловой и дружелюбный ответ.
+                    3. Объясни клиенту, почему именно эти модели ему подойдут.
+                    4. Если какой-то товар подходит идеально, выдели его. Если есть нюансы (например, цвет немного отличается от запроса, но стиль совпадает), деликатно отметь это.
+                    5. В конце презентации каждого товара обязательно укажи его габариты и другие важные для размещения характиристики (при наличии), чтобы клиент мог сориентироваться.
+                    """
+
+        else:
+            prompt += """
+                    Твоя задача:
+                    1. Проанализируй, что у клиента уже есть, и объясни, как новые товары дополнят его текущий интерьер.
+                    2. Напиши краткий, чёткий, структурированный, деловой и дружелюбный ответ.
+                    3. Объясни клиенту, почему именно эти модели ему подойдут и как они соотносятся с его прошлыми покупками.
+                    """
+        
+        return prompt
+
     def _retrieve_similar_items(self, query: str, top_k: int = 3) -> List[Dict[str, Any]]:
-        """
-        Внутренний метод для поиска похожих товаров в векторной базе.
-
-        Args:
-            query (str): Поисковый запрос пользователя на естественном языке.
-            top_k (int): Количество возвращаемых результатов.
-
-        Returns:
-            List[Dict[str, Any]]: Список словарей с данными найденных товаров.
-        """
         logger.debug(f"Семантический поиск в ChromaDB по запросу: '{query}' (top_k={top_k})")
         try:
             results = self.collection.query(
@@ -98,22 +125,65 @@ class FurnitureRecommender:
             logger.error(f"Ошибка при выполнении запроса к ChromaDB: {ex}", exc_info=True)
             return []
 
-    def _generate_response(self, user_query: str, context_items: List[Dict[str, Any]]) -> str:
-        """
-        Внутренний метод для сборки промпта и отправки запроса в LLM.
+    def _retrieve_next_items(self, query: str, context: UserContext, top_k: int = 3) -> List[Dict[str, Any]]:
+        search_query = query
+        if not search_query and context.purchase_history:
+            styles = list({item.get("style", "")
+                           for item in context.purchase_history
+                           if item.get("style")})
+            style_str = " и ".join(styles) if styles else "современном"
+            search_query = f"Мебель и аксессуары, дополняющие интерьер в {style_str} стиле"
+        elif not search_query:
+            search_query = "Популярная и универсальная мебель для дома"
 
-        Args:
-            user_query (str): Запрос пользователя.
-            context_items (List[Dict[str, Any]]): Список найденных товаров из БД.
+        logger.debug(f"Сформированный запрос для ChromaDB: '{search_query}'")
 
-        Returns:
-            str: Сгенерированный ответ от модели.
-        """
-        if not context_items:
-            return (
-                "К сожалению, я не нашёл в нашем каталоге товаров, точно соответствующих вашему запросу. "
-                "Попробуйте описать ваши пожелания немного по-другому, и я обязательно подберу что-то подходящее!"
+        bought_categories = list({item.get("category")
+                                  for item in context.purchase_history
+                                  if item.get("category")})
+
+        where_filter = None
+        if bought_categories:
+            if len(bought_categories) == 1:
+                where_filter = {"category": {"$ne": bought_categories[0]}}
+            else:
+                where_filter = {"category": {"$nin": bought_categories}}
+            logger.info(f"Применён фильтр исключения категорий: {where_filter}")
+
+        try:
+            results = self.collection.query(
+                query_texts=[search_query],
+                n_results=top_k,
+                where=where_filter
             )
+
+            items = []
+            if not results or not results['ids'] or not results['ids'][0]:
+                return items
+
+            for idx in range(len(results['ids'][0])):
+                item_id = results['ids'][0][idx]
+                if item_id in context.current_cart:
+                    continue
+
+                items.append({
+                    "id": item_id,
+                    "document_text": results['documents'][0][idx] if results['documents'] else "",
+                    "metadata": results['metadatas'][0][idx] if results['metadatas'] else {}
+                })
+
+            return items
+
+        except Exception as e:
+            logger.error(f"Ошибка при поиске в ChromaDB: {e}", exc_info=True)
+            return []
+
+    def _generate_response(self, user_query: str, context: UserContext, context_items: List[Dict[str, Any]], similar: bool = False) -> str:
+        if not context_items:
+            return "К сожалению, мы пока не смогли подобрать идеальные дополнения к вашему интерьеру."
+
+        if context is None:
+            similar = True
 
         catalog_context = ""
         for index, item in enumerate(context_items, 1):
@@ -127,19 +197,16 @@ class FurnitureRecommender:
                 f"{'-'*32}\n"
             )
 
-        prompt = f"""
-        Клиент ищет мебель по следующему запросу: "{user_query}"
+        history_str = json.dumps(context.purchase_history, ensure_ascii=False) if not similar and context.purchase_history else "Пусто"
+        cart_str = f"{len(context.current_cart)} товаров" if not similar and context.current_cart else "Пусто"
 
-        Ниже представлены наиболее подходящие товары из нашего актуального каталога:
-        {catalog_context}
-
-        Твоя задача:
-        1. Проанализируй запрос клиента и сопоставь его с предложенными товарами.
-        2. Напиши краткий, чёткий, структурированный, деловой и дружелюбный ответ.
-        3. Объясни клиенту, почему именно эти модели ему подойдут.
-        4. Если какой-то товар подходит идеально, выдели его. Если есть нюансы (например, цвет немного отличается от запроса, но стиль совпадает), деликатно отметь это.
-        5. В конце презентации каждого товара обязательно укажи его габариты и другие важные для размещения характиристики (при наличии), чтобы клиент мог сориентироваться.
-        """
+        prompt = self.__generate_prompt(
+            user_query=user_query,
+            history_str=history_str,
+            cart_str=cart_str,
+            catalog_context=catalog_context,
+            similar=similar
+        )
 
         logger.info("Отправка контекста и промпта в Gemini API.")
         try:
@@ -153,20 +220,27 @@ class FurnitureRecommender:
             logger.error(f"Ошибка генерации ответа через Gemini API: {ex}", exc_info=True)
             return "Извините, произошла техническая ошибка при обработке вашего запроса. Пожалуйста, попробуйте ещё раз."
 
-    def get_recommendations(self, user_query: str, top_k: int = 8) -> str:
-        """
-        Публичный интерфейс системы. Принимает запрос пользователя и возвращает готовые рекомендации в виде красивого текста.
-
-        Args:
-            user_query (str): Пожелания клиента.
-            top_k (int): Сколько товаров отбирать для анализа.
-
-        Returns:
-            str: Текст ответа для пользователя.
-        """
+    def get_recommendations(self, user_query: str, context: UserContext, top_k: int = 8, similar: bool = False) -> Dict[str, Any]:
         if not user_query.strip():
-            return "Пожалуйста, введите ваш запрос, чтобы я мог подобрать мебель."
+            return {
+                "response": "Пожалуйста, введите ваш запрос, чтобы я мог подобрать мебель.",
+                "items": []
+            }
 
-        matched_items = self._retrieve_similar_items(query=user_query, top_k=top_k)
-        final_answer = self._generate_response(user_query=user_query, context_items=matched_items)
-        return final_answer
+        if similar:
+            matched_items = self._retrieve_similar_items(query=user_query, top_k=top_k)
+        else:
+            matched_items = self._retrieve_next_items(query=user_query, context=context, top_k=top_k)
+        final_answer = self._generate_response(user_query=user_query, context=context, context_items=matched_items, similar=similar)
+
+        clean_items = []
+        for item in matched_items:
+            clean_items.append({
+                "id": item["id"],
+                "metadata": item.get("metadata", {})
+            })
+
+        return {
+            "response": final_answer,
+            "items": clean_items
+        }
