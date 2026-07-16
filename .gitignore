@@ -4,3 +4,4 @@
 /.venv/
 /.idea/
 /data/simulations/test_outputs/
+/tmp.py

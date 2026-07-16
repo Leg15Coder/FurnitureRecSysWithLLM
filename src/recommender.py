@@ -4,7 +4,6 @@ import chromadb
 from chromadb.utils import embedding_functions
 from google import genai
 from google.genai import types
-from sympy import false
 
 from schemas.recommendations import UserContext
 from config import (
@@ -131,8 +130,8 @@ class FurnitureRecommender:
             styles = list({item.get("style", "")
                            for item in context.purchase_history
                            if item.get("style")})
-            style_str = " и ".join(styles) if styles else "современном"
-            search_query = f"Мебель и аксессуары, дополняющие интерьер в {style_str} стиле"
+            style_str = ", ".join(styles) if styles else "современном"
+            search_query = f"Мебель и аксессуары, дополняющие интерьер, стиль: {style_str}"
         elif not search_query:
             search_query = "Популярная и универсальная мебель для дома"
 
@@ -153,7 +152,7 @@ class FurnitureRecommender:
         try:
             results = self.collection.query(
                 query_texts=[search_query],
-                n_results=top_k,
+                n_results=top_k + len(context.current_cart),
                 where=where_filter
             )
 
@@ -221,7 +220,7 @@ class FurnitureRecommender:
             return "Извините, произошла техническая ошибка при обработке вашего запроса. Пожалуйста, попробуйте ещё раз."
 
     def get_recommendations(self, user_query: str, context: UserContext, top_k: int = 8, similar: bool = False) -> Dict[str, Any]:
-        if not user_query.strip():
+        if similar and not user_query.strip():
             return {
                 "response": "Пожалуйста, введите ваш запрос, чтобы я мог подобрать мебель.",
                 "items": []
