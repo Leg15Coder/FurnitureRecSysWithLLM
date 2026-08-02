@@ -1,0 +1,55 @@
+{% macro product_card(item) %}
+<div class="product-card">
+  <a class="product-card-img" href="/product/{{ item.id }}">
+    <img src="{{ item.image }}" alt="{{ item.name }}" loading="lazy">
+    {% if item.badge %}
+      <span class="badge {{ 'badge-discount' if item.badge == 'Скидка' else 'badge-hit' if item.badge == 'Хит продаж' else 'badge-new' }}">{{ item.badge }}</span>
+    {% endif %}
+    {% if not item.in_stock %}
+      <span class="badge badge-out">Нет в наличии</span>
+    {% endif %}
+  </a>
+  <div class="product-card-body">
+    <div class="product-category">{{ item.category }} · {{ item.style }}</div>
+    <a class="product-title" href="/product/{{ item.id }}">{{ item.name }}</a>
+    <div class="product-rating">★ {{ "%.1f"|format(item.rating) }} <span>({{ item.reviews }})</span></div>
+    <div class="product-price-row">
+      <div>
+        <span class="price">{{ item.price|money }} ₽</span>
+        {% if item.old_price %}<span class="old-price">{{ item.old_price|money }} ₽</span>{% endif %}
+      </div>
+      <button class="btn btn-add" data-add="{{ item.id }}" {% if not item.in_stock %}disabled{% endif %}>В корзину</button>
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro query_string(selected, page=1, extra={}) %}
+{% set params = [] %}
+{% for c in selected.category %}{% set _ = params.append('category=' ~ c) %}{% endfor %}
+{% for s in selected.style %}{% set _ = params.append('style=' ~ s) %}{% endfor %}
+{% for c in selected.color %}{% set _ = params.append('color=' ~ c) %}{% endfor %}
+{% if selected.q %}{% set _ = params.append('q=' ~ selected.q) %}{% endif %}
+{% if selected.price_min is not none %}{% set _ = params.append('price_min=' ~ selected.price_min) %}{% endif %}
+{% if selected.price_max is not none %}{% set _ = params.append('price_max=' ~ selected.price_max) %}{% endif %}
+{% if selected.in_stock %}{% set _ = params.append('in_stock=1') %}{% endif %}
+{% if selected.promo %}{% set _ = params.append('promo=1') %}{% endif %}
+{% if selected.sort and selected.sort != 'popular' %}{% set _ = params.append('sort=' ~ selected.sort) %}{% endif %}
+{% if page != 1 %}{% set _ = params.append('page=' ~ page) %}{% endif %}
+{% for k, v in extra.items() %}{% if v %}{% set _ = params.append(k ~ '=' ~ v) %}{% endif %}{% endfor %}
+{{ params|join('&') }}
+{% endmacro %}
+
+{% macro pagination(page, pages, selected) %}
+{% if pages > 1 %}
+<nav class="pagination">
+  {% if page > 1 %}<a class="page-btn" href="/catalog?{{ query_string(selected, page - 1) }}">←</a>{% endif %}
+  {% for p in range(1, pages + 1) %}
+    {% if p == page or p <= 2 or p > pages - 2 or (p >= page - 2 and p <= page + 2) %}
+      <a class="page-btn {{ 'current' if p == page else '' }}" href="/catalog?{{ query_string(selected, p) }}">{{ p }}</a>
+    {% elif p == 3 and page > 4 %}...{% elif p == pages - 2 and page < pages - 3 %}...{% endif %}
+  {% endfor %}
+  {% if page < pages %}<a class="page-btn" href="/catalog?{{ query_string(selected, page + 1) }}">→</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}

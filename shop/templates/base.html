@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}МебельСтиль — интернет-магазин мебели{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪑</text></svg>">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="/">🪑 Мебель<span>Стиль</span></a>
+      <nav class="main-nav">
+        <a href="/" class="{{ 'active' if active == 'home' else '' }}">Главная</a>
+        <a href="/catalog" class="{{ 'active' if active == 'catalog' else '' }}">Каталог</a>
+        <a href="/catalog?promo=1" class="{{ 'active' if active == 'promo' else '' }}">Акции</a>
+        {% if user %}
+        <a href="/orders" class="{{ 'active' if active == 'orders' else '' }}">Заказы</a>
+        {% endif %}
+      </nav>
+      <form class="header-search" action="/catalog" method="get">
+        <input type="search" name="q" placeholder="Поиск мебели..." value="{{ selected.q if selected else '' }}">
+        <button type="submit">Найти</button>
+      </form>
+      <div class="header-actions">
+        {% if user %}
+          <a class="account-link" href="/account">{{ user.name }}</a>
+          <form class="inline" method="post" action="/logout">
+            <button class="link-btn" type="submit">Выйти</button>
+          </form>
+        {% else %}
+          <a href="/login">Войти</a>
+          <a class="btn btn-small" href="/register">Регистрация</a>
+        {% endif %}
+        <a class="cart-link" href="/cart">🛒 Корзина <span class="cart-badge">{{ cart.total_quantity }}</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    {% if flash %}
+      {% for m in flash %}
+        <div class="flash">{{ m }}</div>
+      {% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="logo">🪑 МебельСтиль</div>
+        <p style="opacity:.8">Онлайн-магазин мебели с персональными рекомендациями на базе ИИ (ChromaDB + Gemini).</p>
+      </div>
+      <div class="footer-links">
+        <span style="font-weight:700;color:#fff">Покупателям</span>
+        <a href="/catalog">Каталог</a>
+        <a href="/catalog?promo=1">Акции и скидки</a>
+        <a href="/account">Личный кабинет</a>
+        <a href="/orders">Мои заказы</a>
+      </div>
+      <div class="footer-features">
+        <span style="font-weight:700;color:#fff">Преимущества</span>
+        <p>🚚 Бесплатная доставка от 30 000 ₽</p>
+        <p>🔄 Возврат в течение 30 дней</p>
+        <p>🤖 ИИ-подбор мебели под ваш интерьер</p>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+  <script src="/static/js/app.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

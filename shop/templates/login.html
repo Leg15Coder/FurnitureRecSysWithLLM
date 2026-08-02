@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Вход — МебельСтиль{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <h1>Вход в аккаунт</h1>
+  <form method="post" action="/login">
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="form-field">
+      <label>Email</label>
+      <input type="email" name="email" required placeholder="you@example.com">
+    </div>
+    <div class="form-field">
+      <label>Пароль</label>
+      <input type="password" name="password" required>
+    </div>
+    <button class="btn btn-block" type="submit">Войти</button>
+  </form>
+  <div class="auth-alt">Нет аккаунта? <a class="link" href="/register">Зарегистрироваться</a></div>
+</div>
+{% endblock %}

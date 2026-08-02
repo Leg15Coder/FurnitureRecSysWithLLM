@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% from "_macros.html" import product_card %}
+{% block title %}{{ item.name }} — МебельСтиль{% endblock %}
+{% block content %}
+
+<div class="breadcrumbs">
+  <a href="/">Главная</a> / <a href="/catalog">Каталог</a> / <a href="/catalog?category={{ item.category }}">{{ item.category }}</a> / {{ item.name }}
+</div>
+
+<div class="product-layout">
+  <div class="product-gallery">
+    <img src="{{ item.image }}" alt="{{ item.name }}">
+  </div>
+
+  <div class="product-info">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      {% if item.badge %}<span class="badge {{ 'badge-discount' if item.badge == 'Скидка' else 'badge-hit' if item.badge == 'Хит продаж' else 'badge-new' }}" style="position:static">{{ item.badge }}</span>{% endif %}
+      <span style="color:var(--muted);font-size:14px">{{ item.category }} · {{ item.style }} · {{ item.color }}</span>
+    </div>
+    <h1>{{ item.name }}</h1>
+    <div class="product-meta">★ {{ "%.1f"|format(item.rating) }} — {{ item.reviews }} отзывов · продано {{ item.sales }} шт.</div>
+
+    <div class="product-price-big">
+      <span class="price-big">{{ item.price|money }} ₽</span>
+      {% if item.old_price %}
+        <span class="old-price" style="font-size:20px">{{ item.old_price|money }} ₽</span>
+        <span class="discount-tag">Выгода {{ (item.old_price - item.price)|money }} ₽</span>
+      {% endif %}
+    </div>
+
+    <div class="stock-line">
+      {% if item.in_stock %}
+        <span class="stock-ok">✓ В наличии: {{ item.stock_qty }} шт.</span>
+      {% else %}
+        <span class="stock-no">✕ Нет в наличии</span>
+      {% endif %}
+    </div>
+
+    <div class="buy-row">
+      <div class="qty-stepper">
+        <button type="button" data-qty="{{ item.id }}" data-dir="down">−</button>
+        <input data-qty-input="{{ item.id }}" type="text" value="1" readonly>
+        <button type="button" data-qty="{{ item.id }}" data-dir="up">+</button>
+      </div>
+      <button class="btn btn-block" data-add="{{ item.id }}" data-qty="1" {% if not item.in_stock %}disabled{% endif %}>
+        🛒 Добавить в корзину
+      </button>
+    </div>
+
+    <div class="perks">
+      <div class="perk">🚚 Доставка<br><span style="color:var(--muted)">2–5 дней</span></div>
+      <div class="perk">🔄 Возврат<br><span style="color:var(--muted)">30 дней</span></div>
+      <div class="perk">💳 Рассрочка<br><span style="color:var(--muted)">от 0%</span></div>
+    </div>
+
+    <h2 style="font-size:18px;margin:8px 0 4px">Описание</h2>
+    <p style="color:#5b554e;line-height:1.7">{{ item.description }}</p>
+  </div>
+</div>
+
+<section class="section">
+  <h2 class="section-title">Характеристики</h2>
+  <table class="specs">
+    <tr><td>Категория</td><td>{{ item.category }}</td></tr>
+    <tr><td>Стиль</td><td>{{ item.style }}</td></tr>
+    <tr><td>Цвет</td><td>{{ item.color }}</td></tr>
+    <tr><td>Габариты (Д×Ш×В)</td><td>{{ item.dimensions }} см</td></tr>
+    {% if item.weight %}<tr><td>Вес</td><td>{{ item.weight }}</td></tr>{% endif %}
+    {% for k, v in item.extra_fields.items() %}
+    <tr><td>{{ k }}</td><td>{{ v }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <h2 class="section-title">Похожие товары</h2>
+      <p class="section-sub">Подобрано рекомендательной системой на основе этого товара</p>
+    </div>
+    {% if similar.source == 'rag' %}<span class="ai-badge">Подобрано ИИ</span>{% endif %}
+  </div>
+  {% if similar.products %}
+    <div class="grid">
+      {% for item in similar.products[:6] %}{{ product_card(item) }}{% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state"><p>Не удалось подобрать похожие товары.</p></div>
+  {% endif %}
+</section>
+
+<section class="section">
+  <h2 class="section-title">Отзывы покупателей</h2>
+  {% for r in reviews %}
+  <div class="review">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b>{{ r.name }}</b>
+      <span class="stars">{{ '★' * r.stars }}{{ '☆' * (5 - r.stars) }}</span>
+    </div>
+    <p style="margin:8px 0 0">{{ r.text }}</p>
+  </div>
+  {% endfor %}
+</section>
+
+{% endblock %}

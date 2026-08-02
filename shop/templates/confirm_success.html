@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Email подтверждён — МебельСтиль{% endblock %}
+{% block content %}
+<div class="auth-wrap" style="text-align:center">
+  <div style="font-size:48px">🎉</div>
+  <h1>Адрес подтверждён</h1>
+  <p>Спасибо! Адрес <b>{{ email }}</b> успешно подтверждён. Теперь вы можете войти в аккаунт.</p>
+  <a class="btn" href="/login">Войти в аккаунт</a>
+</div>
+{% endblock %}
