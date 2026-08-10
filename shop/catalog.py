@@ -45,10 +45,11 @@ EMOJI = {
 }
 
 PALETTE = [
-    ("#C86B45", "#F2C79B"), ("#7B4B3A", "#D9A05B"), ("#3E5C50", "#A7C4A0"),
-    ("#2C3E50", "#8FA8BF"), ("#5B3A5B", "#C9A2C9"), ("#8C4A4A", "#E0A3A3"),
-    ("#4A5D8C", "#A8B8E0"), ("#6B6B6B", "#C4C4C4"),
+    ("#2a1c10", "#0e0c08"), ("#1b2433", "#0c1016"), ("#1a2a20", "#0b120e"),
+    ("#2a2036", "#110d18"), ("#2b1a15", "#120b09"), ("#1e1e26", "#0d0d12"),
+    ("#16263a", "#0a1320"), ("#2b2410", "#120f07"),
 ]
+ACCENT = "#e0a458"
 
 
 def _hash01(seed) -> float:
@@ -201,8 +202,8 @@ def svg_placeholder(item: Dict[str, Any]) -> str:
     idx = int(_hash01(f"{iid}:pal") * len(PALETTE))
     c1, c2 = PALETTE[idx % len(PALETTE)]
     emoji = EMOJI.get(item["category"], "🛋")
-    cat = html.escape(item["category"])
-    name = html.escape(item["name"][:46])
+    cat = html.escape(item["category"]).upper()
+    name = html.escape(item["name"][:42])
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
@@ -211,12 +212,13 @@ def svg_placeholder(item: Dict[str, Any]) -> str:
     </linearGradient>
   </defs>
   <rect width="800" height="600" fill="url(#g)"/>
-  <circle cx="690" cy="90" r="200" fill="rgba(255,255,255,0.10)"/>
-  <circle cx="90" cy="540" r="160" fill="rgba(255,255,255,0.08)"/>
-  <rect x="60" y="60" width="680" height="480" rx="24" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2"/>
-  <text x="400" y="315" font-family="Arial, Helvetica, sans-serif" font-size="150" text-anchor="middle">{emoji}</text>
-  <text x="400" y="430" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="bold" fill="#ffffff" text-anchor="middle">{cat}</text>
-  <text x="400" y="475" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="rgba(255,255,255,0.92)" text-anchor="middle">{name}</text>
+  <circle cx="680" cy="70" r="230" fill="rgba(224,164,88,0.08)"/>
+  <circle cx="120" cy="560" r="180" fill="rgba(255,255,255,0.04)"/>
+  <rect x="56" y="56" width="688" height="488" rx="26" fill="none" stroke="rgba(224,164,88,0.35)" stroke-width="2"/>
+  <text x="400" y="308" font-family="Arial, Helvetica, sans-serif" font-size="150" text-anchor="middle" opacity="0.92">{emoji}</text>
+  <text x="400" y="432" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="600" letter-spacing="4" fill="rgba(236,236,239,0.62)" text-anchor="middle">{cat}</text>
+  <rect x="352" y="452" width="96" height="3" rx="1.5" fill="#e0a458"/>
+  <text x="400" y="492" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="bold" fill="#ececef" text-anchor="middle">{name}</text>
 </svg>'''
 
 

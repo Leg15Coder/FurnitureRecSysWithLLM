@@ -3,16 +3,22 @@
 {% block title %}Каталог мебели — МебельСтиль{% endblock %}
 {% block content %}
 
+<div class="page-head">
+  <span class="eyebrow">Каталог</span>
+  <h1 class="page-title">{% if selected.q %}Результаты поиска: «{{ selected.q }}»{% else %}Мебель для дома{% endif %}</h1>
+  <p class="page-sub">Найдено товаров: {{ total }}</p>
+</div>
+
 <div class="catalog-layout">
   <aside class="filters">
     <form id="filter-form" method="get" action="/catalog">
-      <div style="display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
         <h3>Фильтры</h3>
         <button id="filter-clear" class="link-btn" type="button">Сбросить</button>
       </div>
 
       <div class="filter-group">
-        <div style="font-weight:700;margin-bottom:6px">Категория</div>
+        <div class="fgroup-title">Категория</div>
         {% for c in facets.categories %}
         <label>
           <input type="checkbox" name="category" value="{{ c.name }}"
@@ -23,7 +29,7 @@
       </div>
 
       <div class="filter-group">
-        <div style="font-weight:700;margin-bottom:6px">Стиль</div>
+        <div class="fgroup-title">Стиль</div>
         <select name="style">
           <option value="">Все стили</option>
           {% for s in facets.styles %}
@@ -33,7 +39,7 @@
       </div>
 
       <div class="filter-group">
-        <div style="font-weight:700;margin-bottom:6px">Цвет</div>
+        <div class="fgroup-title">Цвет</div>
         <select name="color">
           <option value="">Все цвета</option>
           {% for c in facets.colors %}
@@ -43,7 +49,7 @@
       </div>
 
       <div class="filter-group">
-        <div style="font-weight:700;margin-bottom:6px">Цена, ₽</div>
+        <div class="fgroup-title">Цена, ₽</div>
         <div class="range-row">
           <input type="number" name="price_min" placeholder="от {{ facets.price_min }}"
                  value="{{ selected.price_min if selected.price_min is not none else '' }}">
@@ -54,6 +60,7 @@
       </div>
 
       <div class="filter-group">
+        <div class="fgroup-title">Дополнительно</div>
         <label><input type="checkbox" name="in_stock" value="1" {% if selected.in_stock %}checked{% endif %}> Только в наличии</label>
         <label><input type="checkbox" name="promo" value="1" {% if selected.promo %}checked{% endif %}> Со скидкой</label>
       </div>
@@ -66,12 +73,9 @@
   <div>
     <div class="catalog-head">
       <div>
-        <h2 style="margin:0;font-size:24px">
-          {% if selected.q %}Результаты поиска: «{{ selected.q }}»{% else %}Каталог мебели{% endif %}
-        </h2>
-        <div class="result-count">Найдено товаров: {{ total }}</div>
+        <h2 style="margin:0;font-size:22px">Все товары</h2>
       </div>
-      <select class="sort-select" name="sort" form="filter-form">
+      <select class="sort-select" name="sort" form="filter-form" aria-label="Сортировка">
         <option value="popular" {% if sort == 'popular' %}selected{% endif %}>По популярности</option>
         <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Сначала дешевле</option>
         <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Сначала дороже</option>
@@ -82,7 +86,7 @@
     </div>
 
     {% if items %}
-    <div class="grid" style="margin-top:22px">
+    <div class="grid" style="margin-top:24px">
       {% for item in items %}{{ product_card(item) }}{% endfor %}
     </div>
     {% else %}

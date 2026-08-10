@@ -2,9 +2,9 @@
 {% block title %}Email подтверждён — МебельСтиль{% endblock %}
 {% block content %}
 <div class="auth-wrap" style="text-align:center">
-  <div style="font-size:48px">🎉</div>
+  <div class="auth-icon" style="margin-left:auto;margin-right:auto">✓</div>
   <h1>Адрес подтверждён</h1>
-  <p>Спасибо! Адрес <b>{{ email }}</b> успешно подтверждён. Теперь вы можете войти в аккаунт.</p>
-  <a class="btn" href="/login">Войти в аккаунт</a>
+  <p style="color:var(--muted)">Спасибо! Адрес <b style="color:var(--ink)">{{ email }}</b> успешно подтверждён. Теперь вы можете войти в аккаунт.</p>
+  <a class="btn btn-block" href="/login">Войти в аккаунт</a>
 </div>
 {% endblock %}

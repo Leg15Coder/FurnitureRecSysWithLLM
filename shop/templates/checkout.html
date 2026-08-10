@@ -2,11 +2,14 @@
 {% block title %}Оформление заказа — МебельСтиль{% endblock %}
 {% block content %}
 
-<h2 style="margin-top:24px">Оформление заказа</h2>
+<div class="page-head">
+  <span class="eyebrow">Покупки</span>
+  <h1 class="page-title">Оформление заказа</h1>
+</div>
 
 <div class="cart-layout">
-  <form method="post" action="/checkout" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px">
-    <h3 style="margin:0 0 14px">Данные получателя</h3>
+  <form method="post" action="/checkout" class="checkout-form">
+    <h3>Данные получателя</h3>
     <div class="form-row-2">
       <div class="form-field">
         <label>ФИО *</label>
@@ -45,16 +48,16 @@
       <label>Комментарий к заказу</label>
       <textarea name="comment" rows="3" placeholder="Пожелания по доставке, времени звонка и т.п."></textarea>
     </div>
-    <button class="btn btn-green btn-block" type="submit" style="margin-top:6px">Оплатить и оформить заказ →</button>
+    <button class="btn btn-block" type="submit" style="margin-top:6px">Оплатить и оформить заказ →</button>
     <div class="note" style="text-align:center">Оплата в демо-режиме производится мгновенно и без реального списания средств.</div>
   </form>
 
   <aside class="summary">
-    <h3 style="margin:0 0 12px">Ваш заказ</h3>
+    <h3>Ваш заказ</h3>
     {% for line in cart_data.lines %}
     <div class="summary-row"><span>{{ line.item.name }} × {{ line.quantity }}</span><span>{{ line.line_total|money }} ₽</span></div>
     {% endfor %}
-    {% if cart_data.discount %}<div class="summary-row"><span style="color:var(--accent)">Скидка</span><span style="color:var(--accent)">−{{ cart_data.discount|money }} ₽</span></div>{% endif %}
+    {% if cart_data.discount %}<div class="summary-row"><span class="accent-text">Скидка</span><span class="accent-text">−{{ cart_data.discount|money }} ₽</span></div>{% endif %}
     <div class="summary-total"><span>Итого</span><span>{{ cart_data.total|money }} ₽</span></div>
   </aside>
 </div>

@@ -2,6 +2,8 @@
 {% block title %}Вход — МебельСтиль{% endblock %}
 {% block content %}
 <div class="auth-wrap">
+  <div class="auth-icon">🔑</div>
+  <span class="eyebrow">Аккаунт</span>
   <h1>Вход в аккаунт</h1>
   <form method="post" action="/login">
     <input type="hidden" name="next" value="{{ next }}">
@@ -11,7 +13,7 @@
     </div>
     <div class="form-field">
       <label>Пароль</label>
-      <input type="password" name="password" required>
+      <input type="password" name="password" required placeholder="••••••••">
     </div>
     <button class="btn btn-block" type="submit">Войти</button>
   </form>

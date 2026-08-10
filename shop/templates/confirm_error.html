@@ -2,9 +2,9 @@
 {% block title %}Ошибка подтверждения — МебельСтиль{% endblock %}
 {% block content %}
 <div class="auth-wrap" style="text-align:center">
-  <div style="font-size:48px">⚠️</div>
+  <div class="auth-icon" style="margin-left:auto;margin-right:auto">⚠</div>
   <h1>Не удалось подтвердить</h1>
-  <p>{{ message }}</p>
-  <a class="btn" href="/register">Зарегистрироваться заново</a>
+  <p style="color:var(--muted)">{{ message }}</p>
+  <a class="btn btn-block" href="/register">Зарегистрироваться заново</a>
 </div>
 {% endblock %}

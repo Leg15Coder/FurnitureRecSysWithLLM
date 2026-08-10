@@ -12,13 +12,16 @@
   <div class="product-card-body">
     <div class="product-category">{{ item.category }} · {{ item.style }}</div>
     <a class="product-title" href="/product/{{ item.id }}">{{ item.name }}</a>
-    <div class="product-rating">★ {{ "%.1f"|format(item.rating) }} <span>({{ item.reviews }})</span></div>
+    <div class="product-rating">
+      <svg class="star" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+      {{ "%.1f"|format(item.rating) }} <span>({{ item.reviews }})</span>
+    </div>
     <div class="product-price-row">
       <div>
         <span class="price">{{ item.price|money }} ₽</span>
         {% if item.old_price %}<span class="old-price">{{ item.old_price|money }} ₽</span>{% endif %}
       </div>
-      <button class="btn btn-add" data-add="{{ item.id }}" {% if not item.in_stock %}disabled{% endif %}>В корзину</button>
+      <button class="btn btn-add" data-add="{{ item.id }}" {% if not item.in_stock %}disabled{% endif %} {% if not item.in_stock %}title="Нет в наличии"{% else %}title="Добавить в корзину"{% endif %}>В корзину</button>
     </div>
   </div>
 </div>
@@ -43,13 +46,13 @@
 {% macro pagination(page, pages, selected) %}
 {% if pages > 1 %}
 <nav class="pagination">
-  {% if page > 1 %}<a class="page-btn" href="/catalog?{{ query_string(selected, page - 1) }}">←</a>{% endif %}
+  {% if page > 1 %}<a class="page-btn" href="/catalog?{{ query_string(selected, page - 1) }}" aria-label="Предыдущая страница">←</a>{% endif %}
   {% for p in range(1, pages + 1) %}
     {% if p == page or p <= 2 or p > pages - 2 or (p >= page - 2 and p <= page + 2) %}
       <a class="page-btn {{ 'current' if p == page else '' }}" href="/catalog?{{ query_string(selected, p) }}">{{ p }}</a>
     {% elif p == 3 and page > 4 %}...{% elif p == pages - 2 and page < pages - 3 %}...{% endif %}
   {% endfor %}
-  {% if page < pages %}<a class="page-btn" href="/catalog?{{ query_string(selected, page + 1) }}">→</a>{% endif %}
+  {% if page < pages %}<a class="page-btn" href="/catalog?{{ query_string(selected, page + 1) }}" aria-label="Следующая страница">→</a>{% endif %}
 </nav>
 {% endif %}
 {% endmacro %}
