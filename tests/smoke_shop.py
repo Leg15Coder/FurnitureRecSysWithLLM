@@ -7,10 +7,13 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from fastapi.testclient import TestClient
 
+from shop import config
 from shop.main import app
 
 
 def main():
+    if config.DB_PATH.exists():
+        config.DB_PATH.unlink()
     with TestClient(app) as client:
         # --- Pages ---
         r = client.get("/")
@@ -32,6 +35,15 @@ def main():
         r = client.get("/login")
         assert r.status_code == 200
         print("[OK] GET /login")
+
+        # --- 404 filler ---
+        r = client.get("/some/unknown/url")
+        assert r.status_code == 404 and "nf-code" in r.text
+        print("[OK] GET /unknown-url -> animated 404 page")
+
+        r = client.get("/api/unknown/url")
+        assert r.status_code == 404 and r.json() == {"detail": "Not Found"}
+        print("[OK] GET /api/unknown-url -> JSON 404")
 
         # --- API catalog ---
         r = client.get("/api/catalog/filters")

@@ -7,8 +7,10 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import config
 from .catalog import generate_placeholder_images, load_catalog
@@ -17,6 +19,8 @@ from .recommendations import StoreRecommendations
 from .routers import api, pages
 from .routers.pages import templates
 from .services import promo as promo_service
+from src.routers import catalog as src_catalog
+from src.routers import recommendations as src_recommendations
 
 
 @asynccontextmanager
@@ -49,11 +53,19 @@ templates.env.filters["money"] = lambda v: f"{v:,.0f}".replace(",", " ")
 app.include_router(api.router)
 app.include_router(pages.router)
 
-# Оригинальная RAG-рекомендательная система доступна по прежним эндпоинтам
-from src.routers import catalog as src_catalog  # noqa: E402
-from src.routers import recommendations as src_recommendations  # noqa: E402
 app.include_router(src_catalog.router)
 app.include_router(src_recommendations.router)
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_exception_handler(request: Request, exc: StarletteHTTPException):
+    if exc.status_code == 404:
+        if request.url.path.startswith("/api"):
+            return JSONResponse(status_code=404, content={"detail": "Not Found"})
+        context = pages._base_context(request)
+        context.update({"path": request.url.path})
+        return templates.TemplateResponse(request, "404.html", context, status_code=404)
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
 
 
 if __name__ == "__main__":
