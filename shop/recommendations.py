@@ -7,6 +7,9 @@ from .catalog import get_item, load_catalog
 from .services import cart as cart_service
 from .services import orders as orders_service
 
+from src.recommender import FurnitureRecommender
+from src.schemas.recommendations import UserContext
+
 
 def run_with_timeout(func, *args, timeout: int = 45, **kwargs):
     with concurrent.futures.ThreadPoolExecutor(max_workers=1) as ex:
@@ -33,7 +36,7 @@ class StoreRecommendations:
         self.enabled = False
         sys.path.insert(0, str(config.SRC_DIR))
         try:
-            from recommender import FurnitureRecommender
+
             self.recsys = FurnitureRecommender()
             self.enabled = True
             config.logger.info("Магазин использует основную RAG-рекомендательную систему.")
@@ -41,7 +44,6 @@ class StoreRecommendations:
             config.logger.warning(f"Основная рекомендательная система недоступна, включён резерв: {e}")
 
     def _build_context(self, user_id: Optional[int], current_cart=None):
-        from schemas.recommendations import UserContext
         cart_ids = list(current_cart or []) if user_id is None else cart_service.to_context_ids(user_id)
         history = orders_service.purchase_history(user_id) if user_id else []
         return UserContext(current_cart=cart_ids, purchase_history=history)
@@ -82,7 +84,6 @@ class StoreRecommendations:
             item.get("description", ""),
         ])
         if self.enabled and self.recsys:
-            from schemas.recommendations import UserContext
             result = run_with_timeout(
                 self.recsys.get_recommendations,
                 query, UserContext(), top_k, True,

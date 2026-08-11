@@ -1,10 +1,9 @@
-import json
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 import bcrypt
 import jwt
-from fastapi import Depends, HTTPException, Request, Response, status
+from fastapi import HTTPException, Request, Response, status
 from itsdangerous import URLSafeSerializer, URLSafeTimedSerializer
 
 from . import config, db

@@ -66,7 +66,3 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
         context.update({"path": request.url.path})
         return templates.TemplateResponse(request, "404.html", context, status_code=404)
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
-
-
-if __name__ == "__main__":
-    uvicorn.run(app, host="127.0.0.1", port=8000)
