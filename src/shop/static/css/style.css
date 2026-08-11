@@ -758,8 +758,13 @@ select.sort-select:focus { outline: none; border-color: var(--accent); }
 }
 .nf-zero {
   display: inline-block;
+  background: linear-gradient(120deg, #e0a458 0%, #ececef 42%, #7cc49c 72%, #e0a458 100%);
+  background-size: 240% 240%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   transform-origin: center;
-  animation: nf-spin 9s linear infinite;
+  animation: nf-spin 9s linear infinite, nf-shimmer 7s ease-in-out infinite;
 }
 
 @keyframes nf-bob {

@@ -5,8 +5,8 @@ from chromadb.utils import embedding_functions
 from google import genai
 from google.genai import types
 
-from schemas.recommendations import UserContext
-from config import (
+from src.schemas.recommendations import UserContext
+from src.config import (
     CHROMA_DB_PATH,
     COLLECTION_NAME,
     GEMINI_API_KEY,

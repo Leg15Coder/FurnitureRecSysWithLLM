@@ -10,8 +10,8 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from fastapi.testclient import TestClient
 
-from shop import config
-from shop.main import app
+from src.shop import config
+from src.shop.main import app
 
 
 def main():

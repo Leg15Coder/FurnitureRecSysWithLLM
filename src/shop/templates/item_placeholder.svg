@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="{{ c1 }}"/>
+      <stop offset="100%" stop-color="{{ c2 }}"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#g)"/>
+  <circle cx="680" cy="70" r="230" fill="rgba(224,164,88,0.08)"/>
+  <circle cx="120" cy="560" r="180" fill="rgba(255,255,255,0.04)"/>
+  <rect x="56" y="56" width="688" height="488" rx="26" fill="none" stroke="rgba(224,164,88,0.35)" stroke-width="2"/>
+  <text x="400" y="308" font-family="Arial, Helvetica, sans-serif" font-size="150" text-anchor="middle" opacity="0.92">{{ emoji }}</text>
+  <text x="400" y="432" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="600" letter-spacing="4" fill="rgba(236,236,239,0.62)" text-anchor="middle">{{ cat }}</text>
+  <rect x="352" y="452" width="96" height="3" rx="1.5" fill="#e0a458"/>
+  <text x="400" y="492" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="bold" fill="#ececef" text-anchor="middle">{{ name }}</text>
+</svg>
