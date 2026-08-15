@@ -62,6 +62,10 @@ COLOR_EN = {
     "Золотой": "golden", "Медный": "copper", "Латунь": "brass",
     "Металлик": "metallic", "Темно-серый": "dark grey",
     "Светло-серый": "light grey", "Комбинированный": "mixed natural wood",
+    "Пыльная роза": "dusty rose", "Пыльн": "dusty rose",
+    "Терракота": "terracotta", "Графит": "graphite", "Индиго": "indigo",
+    "Персиковый": "peach", "Мятный": "mint", "Лаванда": "lavender",
+    "Слоновая кость": "ivory", "Шоколад": "chocolate brown",
 }
 
 STYLE_HINT = (
@@ -69,13 +73,85 @@ STYLE_HINT = (
     "neutral background, photorealistic, highly detailed"
 )
 
+MATERIAL_EN = {
+    "сосн": "solid pine wood", "берез": "solid birch wood", "ясен": "solid ash wood",
+    "бук": "solid beech wood", "орех": "walnut wood", "дуб": "oak wood",
+    "лдсп": "laminated wood", "мдф": "MDF wood finish",
+    "бархат": "velvet upholstery", "рогожк": "natural linen upholstery",
+    "велюр": "velour upholstery", "кожзам": "eco leather upholstery",
+    "кожа": "leather upholstery", "ткань": "fabric upholstery",
+    "сталь": "steel", "металл": "metal", "алюмин": "aluminum",
+    "латунь": "brass", "нержавеющ": "stainless steel", "чугун": "cast iron",
+    "стекл": "glass", "зеркал": "mirrored glass", "ковк": "wrought iron",
+    "пенополиуретан": "high density foam", "наполнитель": "cushioned",
+    "каретн": "tufted button", "резьб": "carved wood", "эмаль": "enamel painted",
+    "металл_каркас": "metal frame",
+}
+
+MATERIAL_KEYS = (
+    "Материал", "Материал каркаса", "Материал обивки", "Материал столешницы",
+    "Материал ножек", "Материал фасадов", "Материал фасада", "Материал ручек",
+    "Материал рамы", "Материал основания", "Материал корпуса", "Материал сиденья",
+    "Материал полок", "Материал наполнителя", "Материал профиля",
+    "Материал_каркаса", "Материал_столешницы", "Обивка", "Отделка",
+    "Покрытие", "Тип ткани", "Тип обивки",
+)
+
+SHAPE_EN = {
+    "кругл": "round", "овальн": "oval", "прямоугольн": "rectangular",
+    "квадратн": "square", "фигурн": "sculpted", "ажурн": "ornate",
+}
+
+
+def _first_match(value: str, mapping) -> str:
+    vl = value.lower()
+    for ru, en in mapping.items():
+        if ru in vl:
+            return en
+    return ""
+
+
+def _item_extra(item: dict) -> dict:
+    extra = item.get("extra_fields") or {}
+    return {k: v for k, v in {**item, **extra}.items()}
+
+
+def _material_hint(item: dict) -> str:
+    source = _item_extra(item)
+    parts = []
+    for key in MATERIAL_KEYS:
+        value = source.get(key, "")
+        if not value:
+            continue
+        en = _first_match(value, MATERIAL_EN)
+        if en and en not in parts:
+            parts.append(en)
+    return ", ".join(parts[:2])
+
+
+def _shape_hint(item: dict) -> str:
+    source = _item_extra(item)
+    for key in ("Форма", "Форма столешницы", "Тип спинки", "Тип ножек", "Стиль ножек"):
+        value = source.get(key, "")
+        if value:
+            en = _first_match(value, SHAPE_EN)
+            if en:
+                return en
+    return ""
+
 
 def build_prompt(item: dict) -> str:
     cat = CATEGORY_EN.get(item["category"], item["category"])
     style = STYLE_EN.get(item["style"], item["style"])
     color = COLOR_EN.get(item["color"], item["color"])
-    name = item["name"]
-    return f"{name}, a {color} {cat}, {style} style. {STYLE_HINT}"
+    material = _material_hint(item)
+    shape = _shape_hint(item)
+
+    details = " ".join(filter(None, [f"made of {material}" if material else "", shape]))
+    parts = [f"a {color} {cat}", f"{style} style"]
+    if details:
+        parts.append(details)
+    return f"{', '.join(parts)}. {STYLE_HINT}"
 
 
 def enrich_with_ollama(prompt: str, step: int) -> str:
