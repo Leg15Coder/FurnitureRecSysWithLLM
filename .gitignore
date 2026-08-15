@@ -16,3 +16,6 @@ server_err.txt
 test_out.txt
 /generated_images/
 src/shop/static/img/items/
+generate_images_out.txt
+generate_images_err.txt
+generate_images.pid
