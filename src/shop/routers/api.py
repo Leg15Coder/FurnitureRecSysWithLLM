@@ -122,6 +122,26 @@ def get_filters():
     return facets()
 
 
+@router.get("/catalog/suggest")
+def suggest(q: Optional[str] = None, limit: int = 8):
+    query = (q or "").strip()
+    if not query:
+        return {"items": []}
+    items, total, _, _ = search_items(q=query, per_page=1000)
+    ql = query.lower()
+    name_matches = [i for i in items if ql in i["name"].lower()]
+    rest = [i for i in items if ql not in i["name"].lower()]
+    ordered = (
+        sorted(name_matches, key=lambda i: i["sales"], reverse=True)
+        + sorted(rest, key=lambda i: i["sales"], reverse=True)
+    )
+    slim = [
+        {k: i[k] for k in ("id", "name", "category", "style", "image", "price", "old_price", "in_stock", "badge")}
+        for i in ordered[: limit]
+    ]
+    return {"items": slim, "total": total}
+
+
 @router.get("/catalog/items/{item_id}")
 def get_item_detail(item_id: str):
     item = get_item(item_id)
