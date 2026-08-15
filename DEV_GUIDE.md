@@ -122,6 +122,7 @@ python run_shop.py                  # http://127.0.0.1:8000
 | `DEV_SHOW_CONFIRMATION_LINK` | Показывать ссылку подтверждения в dev | `false` |
 | `SITE_URL` | Внешний URL сайта | `https://...` |
 | `SMTP_HOST/PORT/USER/PASSWORD/FROM` | Письма (подтверждение, заказы) | задать |
+| `CONTACT_EMAIL/PHONE/ADDRESS/HOURS/TELEGRAM/VK` | Контакты в футере и на /contacts | задать |
 | `HF_TOKEN` | Скоростные лимиты Hugging Face | желательно |
 
 ### Запуск без reload (Linux, systemd)

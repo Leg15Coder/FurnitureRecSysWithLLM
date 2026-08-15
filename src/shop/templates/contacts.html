@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Контакты — МебельСтиль{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <span class="eyebrow">Связь с нами</span>
+  <h1 class="page-title">Контакты</h1>
+  <p class="page-sub">Ответим на вопросы о товарах, доставке и заказах</p>
+</div>
+
+<div class="admin-grid-2" style="margin-top:22px">
+  <section class="admin-section">
+    <div class="section-head"><h2 class="section-title">Как с нами связаться</h2></div>
+    <div class="contacts-list">
+      <div class="contacts-row">
+        <span class="contacts-ico">📞</span>
+        <div><div class="contacts-label">Телефон</div><b>{{ site.phone }}</b></div>
+      </div>
+      <div class="contacts-row">
+        <span class="contacts-ico">✉</span>
+        <div><div class="contacts-label">Email</div><b>{{ site.email }}</b></div>
+      </div>
+      <div class="contacts-row">
+        <span class="contacts-ico">📍</span>
+        <div><div class="contacts-label">Адрес</div><b>{{ site.address }}</b></div>
+      </div>
+      <div class="contacts-row">
+        <span class="contacts-ico">🕘</span>
+        <div><div class="contacts-label">Режим работы</div><b>{{ site.hours }}</b></div>
+      </div>
+      {% if site.telegram or site.vk %}
+      <div class="contacts-row">
+        <span class="contacts-ico">💬</span>
+        <div>
+          <div class="contacts-label">Соцсети</div>
+          <b>
+            {% if site.telegram %}<a class="link" href="{{ site.telegram }}" target="_blank">Telegram</a>{% endif %}
+            {% if site.telegram and site.vk %} · {% endif %}
+            {% if site.vk %}<a class="link" href="{{ site.vk }}" target="_blank">ВКонтакте</a>{% endif %}
+          </b>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="admin-section">
+    <div class="section-head"><h2 class="section-title">Напишите нам</h2></div>
+    <form method="post" action="/contacts">
+      <div class="form-field">
+        <label for="c-name">Ваше имя</label>
+        <input type="text" id="c-name" name="name" required minlength="2" placeholder="Как к вам обращаться">
+      </div>
+      <div class="form-field">
+        <label for="c-email">Email</label>
+        <input type="email" id="c-email" name="email" required placeholder="you@example.com">
+      </div>
+      <div class="form-field">
+        <label for="c-message">Сообщение</label>
+        <textarea id="c-message" name="message" rows="5" required minlength="10" placeholder="Опишите ваш вопрос..."></textarea>
+      </div>
+      <button class="btn btn-block" type="submit">Отправить сообщение</button>
+    </form>
+  </section>
+</div>
+
+{% endblock %}

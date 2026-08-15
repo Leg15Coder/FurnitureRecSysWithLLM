@@ -44,6 +44,14 @@ SMTP_USER = os.getenv("SMTP_USER", "")
 SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
 SMTP_FROM = os.getenv("SMTP_FROM", "shop@furniture.local")
 
+# --- Contacts ---
+CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "shop@furniture.local")
+CONTACT_PHONE = os.getenv("CONTACT_PHONE", "+7 (495) 000-00-00")
+CONTACT_ADDRESS = os.getenv("CONTACT_ADDRESS", "г. Москва, ул. Мебельная, 1")
+CONTACT_HOURS = os.getenv("CONTACT_HOURS", "Пн–Вс, 9:00–21:00")
+CONTACT_TELEGRAM = os.getenv("CONTACT_TELEGRAM", "")
+CONTACT_VK = os.getenv("CONTACT_VK", "")
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
