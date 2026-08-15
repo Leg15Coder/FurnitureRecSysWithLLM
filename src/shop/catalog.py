@@ -63,6 +63,12 @@ def _hash01(seed) -> float:
     return h / 0xFFFFFFFF
 
 
+def _image_url(iid: str) -> str:
+    if (config.PLACEHOLDER_DIR / f"{iid}.png").exists():
+        return f"/static/img/items/{iid}.png"
+    return f"/static/img/items/{iid}.svg"
+
+
 def _enrich(item: Dict[str, Any], idx: int, total: int) -> Dict[str, Any]:
     iid = item["ID"]
 
@@ -117,7 +123,7 @@ def _enrich(item: Dict[str, Any], idx: int, total: int) -> Dict[str, Any]:
         "stock_qty": int(stock_qty),
         "badge": badge,
         "is_promo": bool(old_price),
-        "image": f"/static/img/items/{iid}.svg",
+        "image": _image_url(iid),
         "search_text": search_text,
         "index": idx,
     }
