@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% from "_macros.html" import product_card, pagination, query_string %}
+{% block title %}Каталог мебели — МебельСтиль{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <span class="eyebrow">Каталог</span>
+  <h1 class="page-title">{% if selected.q %}Результаты поиска: «{{ selected.q }}»{% else %}Мебель для дома{% endif %}</h1>
+  <p class="page-sub">Найдено товаров: {{ total }}</p>
+</div>
+
+<div class="catalog-layout">
+  <aside class="filters">
+    <form id="filter-form" method="get" action="/catalog">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+        <h3>Фильтры</h3>
+        <button id="filter-clear" class="link-btn" type="button">Сбросить</button>
+      </div>
+
+      <div class="filter-group">
+        <div class="fgroup-title">Категория</div>
+        {% for c in facets.categories %}
+        <label>
+          <input type="checkbox" name="category" value="{{ c.name }}"
+                 {% if c.name in selected.category %}checked{% endif %}>
+          {{ c.name }} <span>{{ c.count }}</span>
+        </label>
+        {% endfor %}
+      </div>
+
+      <div class="filter-group">
+        <div class="fgroup-title">Стиль</div>
+        <select name="style">
+          <option value="">Все стили</option>
+          {% for s in facets.styles %}
+          <option value="{{ s.name }}" {% if s.name in selected.style %}selected{% endif %}>{{ s.name }} ({{ s.count }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <div class="fgroup-title">Цвет</div>
+        <select name="color">
+          <option value="">Все цвета</option>
+          {% for c in facets.colors %}
+          <option value="{{ c.name }}" {% if c.name in selected.color %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <div class="fgroup-title">Цена, ₽</div>
+        <div class="range-row">
+          <input type="number" name="price_min" placeholder="от {{ facets.price_min }}"
+                 value="{{ selected.price_min if selected.price_min is not none else '' }}">
+          <span>—</span>
+          <input type="number" name="price_max" placeholder="до {{ facets.price_max }}"
+                 value="{{ selected.price_max if selected.price_max is not none else '' }}">
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <div class="fgroup-title">Дополнительно</div>
+        <label><input type="checkbox" name="in_stock" value="1" {% if selected.in_stock %}checked{% endif %}> Только в наличии</label>
+        <label><input type="checkbox" name="promo" value="1" {% if selected.promo %}checked{% endif %}> Со скидкой</label>
+      </div>
+
+      <input type="hidden" name="q" value="{{ selected.q }}">
+      <button class="btn btn-block" type="submit">Применить</button>
+    </form>
+  </aside>
+
+  <div>
+    <div class="catalog-head">
+      <div>
+        <h2 style="margin:0;font-size:22px">Все товары</h2>
+      </div>
+      <select class="sort-select" name="sort" form="filter-form" aria-label="Сортировка">
+        <option value="popular" {% if sort == 'popular' %}selected{% endif %}>По популярности</option>
+        <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Сначала дешевле</option>
+        <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Сначала дороже</option>
+        <option value="rating" {% if sort == 'rating' %}selected{% endif %}>По рейтингу</option>
+        <option value="discount" {% if sort == 'discount' %}selected{% endif %}>По размеру скидки</option>
+        <option value="new" {% if sort == 'new' %}selected{% endif %}>Новинки</option>
+      </select>
+    </div>
+
+    {% if items %}
+    <div class="grid" style="margin-top:24px">
+      {% for item in items %}{{ product_card(item) }}{% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="big">🔍</div>
+      <p>По заданным фильтрам ничего не найдено.<br>Попробуйте изменить условия поиска.</p>
+    </div>
+    {% endif %}
+
+    {{ pagination(page, pages, selected) }}
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "_macros.html" import product_card %}
+{% block title %}Личный кабинет — МебельСтиль{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <span class="eyebrow">Профиль</span>
+  <h1 class="page-title">Личный кабинет</h1>
+</div>
+
+<div class="cart-layout" style="grid-template-columns:1fr 1fr;margin-top:26px">
+  <div class="summary" style="position:static">
+    <h3>Профиль</h3>
+    <div class="summary-row"><span>Имя</span><b>{{ user.name }}</b></div>
+    <div class="summary-row"><span>Email</span><b>{{ user.email }}</b></div>
+    <div class="summary-row">
+      <span>Email подтверждён</span>
+      <span class="{{ 'accent-text' if not user.is_confirmed else '' }}">{% if user.is_confirmed %}✓ Да{% else %}✕ Нет{% endif %}</span>
+    </div>
+    <div class="summary-row"><span>На сайте с</span><span>{{ user.created_at[:10] }}</span></div>
+  </div>
+
+  <div class="summary" style="position:static">
+    <h3>История покупок</h3>
+    {% if history %}
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        {% for h in history %}
+        <a class="chip" href="/product/{{ h.id }}">{{ h.category }}</a>
+        {% endfor %}
+      </div>
+      <div class="note" style="margin-top:14px">Всего покупок в истории: {{ history|length }}. Эти данные используются для персональных рекомендаций.</div>
+    {% else %}
+      <div class="note">Вы ещё ничего не покупали. Совершите первый заказ — и мы подберём мебель под ваш интерьер.</div>
+    {% endif %}
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Для вас</span>
+      <h2 class="section-title" style="margin-top:8px">Подборка на основе ваших покупок</h2>
+      <p class="section-sub">Рекомендательная система анализирует историю и корзину</p>
+    </div>
+    {% if recommendations.source == 'rag' %}<span class="ai-badge">✦ Подобрано ИИ</span>{% endif %}
+  </div>
+  {% if recommendations.products %}
+    <div class="grid">
+      {% for item in recommendations.products[:8] %}{{ product_card(item) }}{% endfor %}
+    </div>
+    {% if recommendations.text %}
+    <div class="ai-panel">
+      <span class="ai-icon">✦</span>
+      <p>{{ recommendations.text }}</p>
+    </div>
+    {% endif %}
+  {% else %}
+    <div class="empty-state"><p>Пока не удалось подобрать рекомендации. Попробуйте позже.</p></div>
+  {% endif %}
+</section>
+
+{% endblock %}

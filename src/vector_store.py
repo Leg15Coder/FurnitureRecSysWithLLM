@@ -1,7 +1,7 @@
 import json
 import chromadb
 from chromadb.utils import embedding_functions
-from config import JSON_CATALOG_PATH, CHROMA_DB_PATH, COLLECTION_NAME, logger
+from src.config import JSON_CATALOG_PATH, CHROMA_DB_PATH, COLLECTION_NAME, logger
 
 
 def build_vector_db():

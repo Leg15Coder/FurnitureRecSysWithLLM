@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — МебельСтиль{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-icon">✦</div>
+  <span class="eyebrow">Начать</span>
+  <h1>Регистрация</h1>
+  <form method="post" action="/register">
+    <div class="form-field">
+      <label>Имя</label>
+      <input type="text" name="name" required minlength="2" maxlength="80" placeholder="Как к вам обращаться">
+    </div>
+    <div class="form-field">
+      <label>Email</label>
+      <input type="email" name="email" required placeholder="you@example.com">
+    </div>
+    <div class="form-field">
+      <label>Пароль</label>
+      <input type="password" name="password" required minlength="6" placeholder="Минимум 6 символов">
+    </div>
+    <button class="btn btn-block" type="submit">Создать аккаунт</button>
+  </form>
+  <div class="auth-alt">Уже есть аккаунт? <a class="link" href="/login">Войти</a></div>
+  <div class="note" style="text-align:center;margin-top:16px">
+    После регистрации мы отправим письмо-подтверждение на указанный адрес.
+  </div>
+</div>
+{% endblock %}

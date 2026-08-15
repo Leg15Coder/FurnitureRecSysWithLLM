@@ -5,3 +5,17 @@
 /.idea/
 /data/simulations/test_outputs/
 /tmp.py
+/data/shop.db
+/__pycache__/
+*.pyc
+shop/__pycache__/
+src/shop/__pycache__/
+tests/__pycache__/
+server_out.txt
+server_err.txt
+test_out.txt
+/generated_images/
+src/shop/static/img/items/
+generate_images_out.txt
+generate_images_err.txt
+generate_images.pid

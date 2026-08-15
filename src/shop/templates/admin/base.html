@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b0e">
+  <title>{% block title %}Админ-панель — МебельСтиль{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b0e'/%3E%3Cpath d='M9 24V14a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v10' fill='none' stroke='%23e0a458' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M7 24h18' fill='none' stroke='%23e0a458' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="site-header admin-header">
+    <div class="header-inner">
+      <a class="logo" href="/admin">
+        <span class="logo-mark" aria-hidden="true">▲</span>
+        <span class="logo-text">админ<span>панель</span></span>
+      </a>
+      <nav class="main-nav">
+        <a class="nav-link {{ 'active' if active == 'dashboard' else '' }}" href="/admin">Дашборд</a>
+        <a class="nav-link {{ 'active' if active == 'users' else '' }}" href="/admin/users">Пользователи</a>
+        <a class="nav-link {{ 'active' if active == 'products' else '' }}" href="/admin/products">Товары</a>
+      </nav>
+      <div class="header-actions">
+        {% if gen_busy %}<span class="admin-busy" title="Генерация изображений уже запущена">✦ Генерация идёт</span>{% endif %}
+        <a class="link-btn" href="/" target="_blank">На сайт ↗</a>
+        <form class="inline" method="post" action="/admin/logout">
+          <button class="btn btn-ghost btn-small" type="submit">Выйти</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-container">
+    {% if flash %}
+      {% for m in flash %}
+        {% if 'невер' in m|lower or 'ошибк' in m|lower or 'занят' in m|lower %}
+          <div class="flash error">{{ m }}</div>
+        {% else %}
+          <div class="flash">{{ m }}</div>
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">Админ-панель МебельСтиль · защищена токеном из .env</div>
+    </div>
+  </footer>
+</body>
+</html>

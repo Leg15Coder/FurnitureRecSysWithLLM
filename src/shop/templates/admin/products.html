@@ -1,0 +1,54 @@
+{% extends "admin/base.html" %}
+{% block title %}Товары — админ-панель{% endblock %}
+{% block content %}
+<div class="page-head">
+  <span class="eyebrow">Каталог</span>
+  <h1 class="page-title">Товары</h1>
+</div>
+
+<form class="admin-filter" method="get" action="/admin/products">
+  <input type="search" name="q" value="{{ q }}" placeholder="Поиск по названию, описанию...">
+  <select name="category">
+    <option value="">Все категории</option>
+    {% for c in facets.categories %}
+    <option value="{{ c.name }}" {{ 'selected' if category == c.name else '' }}>{{ c.name }} ({{ c.count }})</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-small" type="submit">Найти</button>
+</form>
+
+<div class="admin-section">
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th></th><th>Название</th><th>Категория</th><th>Цена</th>
+        <th>Наличие</th><th>Бейдж</th><th>Фото</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for it in items %}
+      <tr>
+        <td><img class="admin-thumb" src="{{ it.image }}" alt="" loading="lazy"></td>
+        <td><a class="admin-link" href="/admin/products/{{ it.id }}">{{ it.name }}</a></td>
+        <td>{{ it.category }}</td>
+        <td>{{ it.price|money }} ₽</td>
+        <td>{% if it.in_stock %}<span class="status-delivered">в наличии</span>{% else %}<span class="status-cancelled">нет</span>{% endif %}</td>
+        <td>{% if it.badge %}<span class="badge">{{ it.badge }}</span>{% endif %}</td>
+        <td>{% if it.image.endswith('.png') %}<span class="status-delivered">PNG</span>{% else %}<span class="status-paid">SVG</span>{% endif %}</td>
+        <td class="admin-actions"><a class="btn btn-outline btn-small" href="/admin/products/{{ it.id }}">Изменить</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8"><div class="empty-state"><p>Товары не найдены.</p></div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if pages > 1 %}
+  <div class="pager">
+    {% if page > 1 %}<a class="btn btn-outline btn-small" href="?page={{ page - 1 }}&q={{ q }}&category={{ category }}">←</a>{% endif %}
+    <span class="pager-info">Стр. {{ page }} из {{ pages }}</span>
+    {% if page < pages %}<a class="btn btn-outline btn-small" href="?page={{ page + 1 }}&q={{ q }}&category={{ category }}">→</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Мои заказы — МебельСтиль{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <span class="eyebrow">Профиль</span>
+  <h1 class="page-title">Мои заказы</h1>
+  {% if orders %}<p class="page-sub">Всего заказов: {{ orders|length }}</p>{% endif %}
+</div>
+
+{% if orders %}
+  {% for o in orders %}
+  <div class="order-card">
+    <div class="order-head">
+      <div>
+        <div class="order-id">Заказ №{{ o.id[:8] }}</div>
+        <div class="order-date">{{ o.created_at }}</div>
+      </div>
+      <div style="text-align:right">
+        <span class="order-status status-{{ o.status }}">{{ {'paid': 'Оплачен', 'delivered': 'Доставлен', 'cancelled': 'Отменён'}[o.status] }}</span>
+        <div class="order-total">{{ o.total|money }} ₽</div>
+      </div>
+    </div>
+    <div class="order-thumbs">
+      {% for item in o['items'][:6] %}
+        <img src="{{ item.image }}" alt="{{ item.name }}" title="{{ item.name }}">
+      {% endfor %}
+      {% if o.items_count > 6 %}<span class="order-more">+{{ o.items_count - 6 }}</span>{% endif %}
+    </div>
+    <div class="order-details-link"><a class="link" href="/orders/{{ o.id }}">Детали заказа →</a></div>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="empty-state">
+    <div class="big">📦</div>
+    <p>У вас пока нет заказов.</p>
+    <a class="btn btn-outline" href="/catalog">Перейти в каталог</a>
+  </div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "admin/base.html" %}
+{% block title %}Пользователи — админ-панель{% endblock %}
+{% block content %}
+<div class="page-head">
+  <span class="eyebrow">Управление</span>
+  <h1 class="page-title">Пользователи</h1>
+</div>
+
+<div class="admin-section">
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>ID</th><th>Имя</th><th>Email</th><th>Подтверждён</th>
+        <th>Заказов</th><th>Потрачено</th><th>Регистрация</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr class="{{ 'row-banned' if u.is_banned else '' }}">
+        <td>{{ u.id }}</td>
+        <td>{{ u.name }}</td>
+        <td>{{ u.email }}</td>
+        <td>{% if u.is_confirmed %}<span class="status-delivered">да</span>{% else %}<span class="status-cancelled">нет</span>{% endif %}</td>
+        <td>{{ u.orders_count }}</td>
+        <td>{{ u.total_spent|money }} ₽</td>
+        <td>{{ u.created_at[:10] }}</td>
+        <td class="admin-actions">
+          {% if u.is_banned %}
+            <form method="post" action="/admin/users/{{ u.id }}/unban">
+              <button class="btn btn-green btn-small" type="submit">Разблокировать</button>
+            </form>
+          {% else %}
+            <form method="post" action="/admin/users/{{ u.id }}/ban"
+                  onsubmit="return confirm('Заблокировать пользователя {{ u.name }}?')">
+              <button class="btn btn-ghost btn-small" type="submit">Заблокировать</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8"><div class="empty-state"><p>Пользователей нет.</p></div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

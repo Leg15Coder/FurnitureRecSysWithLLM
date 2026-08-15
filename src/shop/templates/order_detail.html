@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Заказ №{{ order.id[:8] }} — МебельСтиль{% endblock %}
+{% block content %}
+
+{% if success %}
+<div class="success-banner">
+  <div class="big">✓</div>
+  <h2>Заказ оформлен{% if order.status == 'paid' %} и оплачен{% endif %}!</h2>
+  <p>Номер заказа: <b>№{{ order.id[:8].upper() }}</b>. Мы уже начали готовить его к отправке.</p>
+</div>
+{% endif %}
+
+<div class="page-head">
+  <span class="eyebrow">Покупки</span>
+  <h1 class="page-title">Заказ №{{ order.id[:8] }}</h1>
+  <p class="page-sub">Создан: {{ order.created_at }}</p>
+</div>
+
+<div class="cart-layout">
+  <div>
+    {% for item in order['items'] %}
+    <div class="cart-line" style="grid-template-columns:110px 1fr auto">
+      <a href="/product/{{ item.item_id }}"><img src="{{ item.image }}" alt="{{ item.name }}"></a>
+      <div>
+        <div class="name"><a href="/product/{{ item.item_id }}">{{ item.name }}</a></div>
+        <div class="line-sub">{{ item.price|money }} ₽ × {{ item.quantity }}</div>
+      </div>
+      <div class="line-price">{{ item.line_total|money }} ₽</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <aside class="summary">
+    <h3>Детали</h3>
+    <div class="summary-row"><span>Статус</span><span class="order-status status-{{ order.status }}">{{ {'pending': 'Ожидает оплаты', 'paid': 'Оплачен', 'delivered': 'Доставлен', 'cancelled': 'Отменён'}[order.status] }}</span></div>
+    <div class="summary-row"><span>Получатель</span><b>{{ order.full_name }}</b></div>
+    <div class="summary-row"><span>Email</span><span>{{ order.email }}</span></div>
+    {% if order.phone %}<div class="summary-row"><span>Телефон</span><span>{{ order.phone }}</span></div>{% endif %}
+    {% if order.address %}<div class="summary-row"><span>Адрес</span><span style="text-align:right">{{ order.address }}</span></div>{% endif %}
+    <div class="summary-row"><span>Оплата</span><span>{{ {'card': 'Банковская карта', 'sbp': 'СБП', 'cash': 'Наличные'}[order.payment_method] }}</span></div>
+    <div class="summary-row"><span>Доставка</span><span>{{ 'Курьером' if order.delivery_method == 'courier' else 'Самовывоз' }}</span></div>
+    <div class="summary-total"><span>Итого</span><span>{{ order.total|money }} ₽</span></div>
+    {% if order.status == 'pending' %}
+      {% if order.payment and order.payment.payment_url %}
+      <a class="btn btn-block" style="margin-top:16px" href="{{ order.payment.payment_url }}">Перейти к оплате →</a>
+      {% else %}
+      <form method="post" action="/payment/mock/{{ order.id }}">
+        <button class="btn btn-block" style="margin-top:16px" type="submit" name="decision" value="pay">Оплатить {{ order.total|money }} ₽</button>
+      </form>
+      {% endif %}
+    {% endif %}
+    <a class="btn btn-outline btn-block" style="margin-top:10px" href="/catalog">Продолжить покупки</a>
+  </aside>
+</div>
+
+{% endblock %}

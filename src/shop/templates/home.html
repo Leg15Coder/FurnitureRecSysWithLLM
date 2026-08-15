@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% from "_macros.html" import product_card %}
+{% block title %}МебельСтиль — интернет-магазин мебели{% endblock %}
+{% block content %}
+
+{% for p in promos %}
+<div class="hero {{ p.image or 'tone-warm' }}">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">
+      {{ p.subtitle }}
+      {% if p.discount_percent %}<span>· Скидка до {{ p.discount_percent }}%</span>{% endif %}
+    </div>
+    <h1>{{ p.title }}</h1>
+    <p>{{ p.text }}</p>
+    {% set target = '/catalog?promo=1' if p.category == '' else ('/catalog?category=' ~ p.category if p.category not in cat_facets.categories|map(attribute='name')|list else '/catalog?category=' ~ p.category) %}
+    <a class="btn" href="{{ target }}">Перейти к покупкам
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+</div>
+{% endfor %}
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Каталог</span>
+      <h2 class="section-title" style="margin-top:8px">Категории</h2>
+      <p class="section-sub">Подберите мебель по комнатам и назначению</p>
+    </div>
+    <a class="link" href="/catalog">Весь каталог →</a>
+  </div>
+  <div class="chips">
+    {% for c in cat_facets.categories %}
+      <a class="chip" href="/catalog?category={{ c.name }}">{{ c.name }} <b>{{ c.count }}</b></a>
+    {% endfor %}
+  </div>
+</section>
+
+{% if user %}
+<section class="section">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Для вас</span>
+      <h2 class="section-title" style="margin-top:8px">Рекомендуем</h2>
+      <p class="section-sub">Персональный подбор с учётом ваших покупок и корзины</p>
+    </div>
+    {% if recommendations.source == 'rag' %}<span class="ai-badge">✦ Подобрано ИИ</span>{% endif %}
+  </div>
+  {% if recommendations.products %}
+    <div class="grid">
+      {% for item in recommendations.products %}{{ product_card(item) }}{% endfor %}
+    </div>
+    {% if recommendations.text %}
+    <div class="ai-panel">
+      <span class="ai-icon">✦</span>
+      <p>{{ recommendations.text }}</p>
+    </div>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      <div class="big">🛋</div>
+      <p>Не смогли подобрать идеальные товары. Посмотрите хиты продаж ниже.</p>
+    </div>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Топ продаж</span>
+      <h2 class="section-title" style="margin-top:8px">Хиты</h2>
+      <p class="section-sub">Что чаще всего покупают наши клиенты</p>
+    </div>
+    <a class="link" href="/catalog?sort=popular">Все товары →</a>
+  </div>
+  <div class="grid">
+    {% for item in popular[:4] %}{{ product_card(item) }}{% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Выгодно</span>
+      <h2 class="section-title" style="margin-top:8px">Акции и скидки</h2>
+      <p class="section-sub">Товары с максимальной выгодой прямо сейчас</p>
+    </div>
+    <a class="link" href="/promo">Все акции →</a>
+  </div>
+  <div class="grid">
+    {% for item in promo_items[:8] %}{{ product_card(item) }}{% endfor %}
+  </div>
+</section>
+
+<section class="section" style="margin-bottom:0">
+  <div class="perks" style="margin:0">
+    <div class="perk"><span class="perk-ico">🛠</span>Натуральные материалы<span>Массив дерева, сталь, ротанг</span></div>
+    <div class="perk"><span class="perk-ico">✦</span>ИИ-подбор<span>Рекомендации по вашему интерьеру</span></div>
+    <div class="perk"><span class="perk-ico">★</span>Более 4 000 отзывов<span>Средняя оценка 4.7 из 5</span></div>
+  </div>
+</section>
+
+{% endblock %}
