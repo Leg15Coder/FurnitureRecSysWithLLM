@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_macros.html" import product_card %}
+{% block title %}Акции и скидки — МебельСтиль{% endblock %}
+{% block content %}
+
+{% for p in promos %}
+<div class="hero {{ p.image or 'tone-warm' }}">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">
+      {{ p.subtitle }}
+      {% if p.discount_percent %}<span>· Скидка до {{ p.discount_percent }}%</span>{% endif %}
+    </div>
+    <h1>{{ p.title }}</h1>
+    <p>{{ p.text }}</p>
+  </div>
+</div>
+{% endfor %}
+
+<div class="page-head" style="margin-top:34px">
+  <span class="eyebrow">Выгодно</span>
+  <h1 class="page-title">Акции и скидки</h1>
+  <p class="page-sub">Товары со скидкой: {{ total }}</p>
+</div>
+
+{% if items %}
+<div class="grid" style="margin-top:24px">
+  {% for item in items %}{{ product_card(item) }}{% endfor %}
+</div>
+
+{% if pages > 1 %}
+<nav class="pagination">
+  {% if page > 1 %}<a class="page-btn" href="/promo?page={{ page - 1 }}" aria-label="Предыдущая страница">←</a>{% endif %}
+  {% for p in range(1, pages + 1) %}
+    {% if p == page or p <= 2 or p > pages - 2 or (p >= page - 2 and p <= page + 2) %}
+      <a class="page-btn {{ 'current' if p == page else '' }}" href="/promo?page={{ p }}">{{ p }}</a>
+    {% elif p == 3 and page > 4 %}...{% elif p == pages - 2 and page < pages - 3 %}...{% endif %}
+  {% endfor %}
+  {% if page < pages %}<a class="page-btn" href="/promo?page={{ page + 1 }}" aria-label="Следующая страница">→</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="empty-state" style="margin-top:24px">
+  <div class="big">🏷</div>
+  <p>Сейчас нет товаров со скидкой.<br>Загляните позже — акции обновляются регулярно.</p>
+</div>
+{% endif %}
+
+{% endblock %}

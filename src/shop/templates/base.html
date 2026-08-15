@@ -26,7 +26,7 @@
       <nav class="main-nav">
         <a class="nav-link {{ 'active' if active == 'home' else '' }}" href="/">Главная</a>
         <a class="nav-link {{ 'active' if active == 'catalog' else '' }}" href="/catalog">Каталог</a>
-        <a class="nav-link {{ 'active' if active == 'promo' else '' }}" href="/catalog?promo=1">Акции</a>
+        <a class="nav-link {{ 'active' if active == 'promo' else '' }}" href="/promo">Акции</a>
         {% if user %}
         <a class="nav-link {{ 'active' if active == 'orders' else '' }}" href="/orders">Заказы</a>
         {% endif %}
@@ -97,7 +97,7 @@
           <div class="footer-col-title">Покупателям</div>
           <div class="footer-links">
             <a href="/catalog">Каталог</a>
-            <a href="/catalog?promo=1">Акции и скидки</a>
+            <a href="/promo">Акции и скидки</a>
             <a href="/account">Личный кабинет</a>
             <a href="/orders">Мои заказы</a>
           </div>
