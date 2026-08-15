@@ -212,11 +212,55 @@ def clear_cart(request: Request, response: Response):
 
 @router.post("/orders", status_code=201)
 def create_order(payload: OrderIn, user: Annotated[dict, Depends(security.current_confirmed_user)]):
+    from ..services import payments as payments_service
+
     try:
         order = orders_service.create_order(user["id"], payload.model_dump())
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    return {"order": order, "message": "Заказ успешно оформлен"}
+
+    if payload.payment_method == "cash":
+        payments_service.mark_paid(order["id"])
+        order = orders_service.get_order(user["id"], order["id"])
+        return {"order": order, "payment": None, "message": "Заказ оформлен. Оплата при получении."}
+
+    return_url = f"{config.SITE_URL}/orders/{order['id']}?success=1"
+    payment = payments_service.create_payment(order["id"], order["total"], payload.payment_method, return_url)
+    return {
+        "order": order,
+        "payment": {"payment_url": payment["payment_url"], "provider": payment["provider"]},
+        "message": "Заказ создан. Перейдите к оплате.",
+    }
+
+
+@router.post("/payments/webhook")
+async def payments_webhook(request: Request):
+    from ..services import payments as payments_service
+
+    if payments_service.get_provider() != payments_service.PROVIDER_YOOKASSA:
+        return {"message": "ignored"}
+
+    try:
+        data = await request.json()
+    except Exception:
+        return {"message": "ignored"}
+    event = data.get("event", "") if isinstance(data, dict) else ""
+    obj = data.get("object", {}) if isinstance(data, dict) else {}
+    payment_id = obj.get("id", "")
+    if not payment_id:
+        return {"message": "ignored"}
+
+    payment = db.query(
+        "SELECT * FROM payments WHERE payment_id = ?", (payment_id,), one=True
+    )
+    if not payment:
+        return {"message": "ignored"}
+    order_id = payment["order_id"]
+    if event == "payment.succeeded":
+        payments_service.mark_paid(order_id)
+    elif event == "payment.canceled":
+        payments_service.mark_cancelled(order_id)
+    return {"message": "ok"}
 
 
 @router.get("/orders")

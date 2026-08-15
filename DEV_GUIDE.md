@@ -38,6 +38,11 @@ tests/smoke_shop.py         # Полный смоук-тест магазина 
 | `feature/store-web-shop` | Веб-магазин (каталог, корзина, заказы, авторизация, промо) | готов |
 | `refactor/shop-into-src` | Перенос `shop/` → `src/shop/`, единый конфиг, вынос HTML/SVG, фиксы багов | готов |
 | `feature/realistic-images` | Генерация фото товаров (SDXL) + каталог отдаёт PNG | готов |
+| `feature/admin-panel` | Вход по `ADMIN_TOKEN`, пользователи/товары, генерация фото из админки | готов |
+| `feature/promo-tab` | Вкладка «Акции» (`/promo`) | готов |
+| `feature/search-suggest` | Подсказки поиска в шапке | готов |
+| `feature/contacts` | Контакты из `.env`, футер, `/contacts` | готов |
+| `feature/payments` | Оплата: mock-демо или ЮKassa (Мир/Visa/СБП) | готов |
 
 ### Порядок слияния (снизу вверх, `--no-ff` для читаемой истории)
 
@@ -66,7 +71,7 @@ git merge --no-ff feature/realistic-images
 - Ожидаемые фичи (порядок): `feature/admin-panel` (пользователи, товары, автогенерация фото),
   `feature/payments` (Мир/Visa/СБП — заглушка с переходом на реальный процессинг),
   `feature/promo-tab` (вкладка «Акции»), `feature/search-suggest` (подсказки поиска),
-  `feature/contacts` (контакты в футере из env/config).
+  `feature/contacts` (контакты в футере из env/config). Все перечисленные фичи уже готовы.
 - Финал: слияние `feature/store-web-shop` в `master`, полный смоук-тест, тег релиза.
 - НЕ коммитить: сгенерированные PNG (`.gitignore` → `src/shop/static/img/items/`), `.env`, `data/`.
 
@@ -122,6 +127,8 @@ python run_shop.py                  # http://127.0.0.1:8000
 | `DEV_SHOW_CONFIRMATION_LINK` | Показывать ссылку подтверждения в dev | `false` |
 | `SITE_URL` | Внешний URL сайта | `https://...` |
 | `SMTP_HOST/PORT/USER/PASSWORD/FROM` | Письма (подтверждение, заказы) | задать |
+| `PAYMENT_PROVIDER` | `mock` (демо) или `yookassa` (Мир/Visa/СБП) | `mock` → `yookassa` |
+| `YOOKASSA_SHOP_ID` / `YOOKASSA_SECRET_KEY` | Ключи ЮKassa для реальной оплаты | задать при выводе в прод |
 | `HF_TOKEN` | Скоростные лимиты Hugging Face | желательно |
 
 ### Запуск без reload (Linux, systemd)

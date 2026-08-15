@@ -1090,6 +1090,7 @@ select.sort-select:focus { outline: none; border-color: var(--accent); }
   border-radius: 999px;
 }
 .status-paid { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(224, 164, 88, 0.28); }
+.status-pending { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(224, 164, 88, 0.28); }
 .status-delivered { background: var(--green-soft); color: var(--green); border: 1px solid rgba(124, 196, 156, 0.28); }
 .status-cancelled { background: var(--red-soft); color: var(--red); border: 1px solid rgba(229, 120, 107, 0.28); }
 .order-thumbs { display: flex; gap: 8px; margin-top: 14px; }

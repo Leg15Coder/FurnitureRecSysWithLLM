@@ -136,16 +136,29 @@ def main():
         })
         assert r.status_code == 201, r.text
         order = r.json()["order"]
+        payment = r.json()["payment"]
         assert order["total"] > 0 and order["items"]
-        print("[OK] POST /api/orders:", order["id"][:8], order["total"], "rub")
+        assert order["status"] == "pending", "онлайн-заказ создаётся в статусе ожидания оплаты"
+        assert payment and "/payment/mock/" in payment["payment_url"]
+        print("[OK] POST /api/orders:", order["id"][:8], order["total"], "rub -> pending payment")
 
         r = client.get("/api/orders")
         assert r.status_code == 200 and len(r.json()["orders"]) == 1
         print("[OK] GET /api/orders")
 
         r = client.get(f"/api/orders/{order['id']}")
-        assert r.status_code == 200
+        assert r.status_code == 200 and r.json()["status"] == "pending"
         print("[OK] GET /api/orders/{id}")
+
+        # --- Payment: mock-страница оплачивает заказ ---
+        mock_path = payment["payment_url"].replace("http://127.0.0.1:8000", "")
+        r = client.get(mock_path)
+        assert r.status_code == 200 and "Оплата заказа" in r.text
+        r = client.post(f"/payment/mock/{order['id']}", data={"decision": "pay"})
+        assert r.status_code in (200, 302)
+        r = client.get(f"/api/orders/{order['id']}")
+        assert r.status_code == 200 and r.json()["status"] == "paid"
+        print("[OK] mock payment -> order paid")
 
         # --- Recommendations (logged in, with purchase history) ---
         r = client.post("/api/recommendations", json={"query": "", "top_k": 6})

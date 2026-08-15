@@ -27,7 +27,7 @@ class OrderIn(BaseModel):
     phone: str = Field("", max_length=40)
     address: str = Field("", max_length=300)
     comment: str = Field("", max_length=500)
-    payment_method: str = Field("card", pattern="^(card|cash)$")
+    payment_method: str = Field("card", pattern="^(card|sbp|cash)$")
     delivery_method: str = Field("courier", pattern="^(courier|pickup)$")
 
 
