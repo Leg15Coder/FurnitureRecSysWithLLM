@@ -97,10 +97,28 @@
           <div class="footer-col-title">Покупателям</div>
           <div class="footer-links">
             <a href="/catalog">Каталог</a>
-            <a href="/catalog?promo=1">Акции и скидки</a>
+            <a href="/promo">Акции и скидки</a>
             <a href="/account">Личный кабинет</a>
             <a href="/orders">Мои заказы</a>
+            <a href="/contacts">Контакты</a>
           </div>
+        </div>
+        <div>
+          <div class="footer-col-title">Контакты</div>
+          <div class="footer-links">
+            <span>{{ site.phone }}</span>
+            <a href="mailto:{{ site.email }}">{{ site.email }}</a>
+            <span>{{ site.address }}</span>
+            <span>{{ site.hours }}</span>
+            {% if site.telegram or site.vk %}
+            <span>
+              {% if site.telegram %}<a href="{{ site.telegram }}" target="_blank">Telegram</a>{% endif %}
+              {% if site.telegram and site.vk %} · {% endif %}
+              {% if site.vk %}<a href="{{ site.vk }}" target="_blank">ВКонтакте</a>{% endif %}
+            </span>
+            {% endif %}
+          </div>
+        </div>
         </div>
         <div>
           <div class="footer-col-title">Преимущества</div>

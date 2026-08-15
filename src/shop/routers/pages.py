@@ -30,6 +30,14 @@ def _base_context(request: Request, active: str = "") -> dict:
         "active": active,
         "nav_categories": [c for c in facets()["categories"]][:10],
         "flash": security.pop_flashes(request),
+        "site": {
+            "email": config.CONTACT_EMAIL,
+            "phone": config.CONTACT_PHONE,
+            "address": config.CONTACT_ADDRESS,
+            "hours": config.CONTACT_HOURS,
+            "telegram": config.CONTACT_TELEGRAM,
+            "vk": config.CONTACT_VK,
+        },
     }
 
 
@@ -228,6 +236,31 @@ def account(request: Request):
         orders=orders_service.get_orders(user["id"]),
         recommendations=recommendation,
     )
+
+
+# ------------------------- Contacts -------------------------
+
+@router.get("/contacts")
+def contacts(request: Request):
+    return render(request, "contacts.html", Response(), active="contacts")
+
+
+@router.post("/contacts")
+def contacts_post(
+    request: Request,
+    name: str = Form(...),
+    email: str = Form(...),
+    message: str = Form(...),
+):
+    from ..mail import send_email
+
+    subject = f"Сообщение с сайта от {name}"
+    text = f"Имя: {name}\nEmail: {email}\n\n{message}"
+    send_email(config.CONTACT_EMAIL, subject, text)
+
+    resp = RedirectResponse("/contacts?sent=1", status_code=302)
+    security.set_flashes(resp, ["Сообщение отправлено. Мы ответим в течение рабочего дня."])
+    return resp
 
 
 # ------------------------- Auth pages -------------------------

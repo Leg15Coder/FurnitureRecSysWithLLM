@@ -1157,3 +1157,9 @@ select.sort-select:focus { outline: none; border-color: var(--accent); }
   .cart-line img { width: 88px; height: 66px; }
   .page-title { font-size: 28px; }
 }
+
+/* ===== Contacts ===== */
+.contacts-list { display: flex; flex-direction: column; gap: 14px; }
+.contacts-row { display: flex; gap: 12px; align-items: flex-start; }
+.contacts-ico { font-size: 20px; line-height: 1.4; }
+.contacts-label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
