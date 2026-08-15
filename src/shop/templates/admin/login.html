@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% block title %}Вход в админ-панель — МебельСтиль{% endblock %}
+{% block content %}
+<div class="page-head">
+  <span class="eyebrow">Доступ</span>
+  <h1 class="page-title">Вход в админ-панель</h1>
+  <p class="section-sub">Введите токен администратора (переменная ADMIN_TOKEN в .env)</p>
+</div>
+
+<div class="admin-login-card">
+  {% if not token_configured %}
+  <div class="flash error">Токен не задан. Укажите ADMIN_TOKEN в файле .env и перезапустите сервер.</div>
+  {% endif %}
+  <form method="post" action="/admin/login">
+    <div class="form-field">
+      <label for="token">Токен администратора</label>
+      <input type="password" id="token" name="token" required autofocus placeholder="••••••••">
+    </div>
+    <button class="btn btn-block" type="submit">Войти</button>
+  </form>
+</div>
+{% endblock %}

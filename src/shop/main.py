@@ -16,6 +16,7 @@ from .catalog import generate_placeholder_images, load_catalog
 from .db import init_db
 from .recommendations import StoreRecommendations
 from .routers import api, pages
+from .routers import admin as admin_router
 from .routers.pages import templates
 from .services import promo as promo_service
 from src.routers import catalog as src_catalog
@@ -51,6 +52,7 @@ templates.env.filters["money"] = lambda v: f"{v:,.0f}".replace(",", " ")
 
 app.include_router(api.router)
 app.include_router(pages.router)
+app.include_router(admin_router.router)
 
 app.include_router(src_catalog.router)
 app.include_router(src_recommendations.router)

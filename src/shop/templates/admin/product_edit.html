@@ -1,0 +1,105 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ item.name }} — админ-панель{% endblock %}
+{% block content %}
+<div class="page-head">
+  <span class="eyebrow"><a class="link-btn" href="/admin/products">← к товарам</a></span>
+  <h1 class="page-title">{{ item.name }}</h1>
+  <p class="section-sub">{{ item.category }} · {{ item.style }} · {{ item.color }}</p>
+</div>
+
+<div class="admin-grid-2">
+  <section class="admin-section">
+    <div class="section-head"><h2 class="section-title">Изображение</h2></div>
+    <div class="admin-preview">
+      <img src="{{ item.image }}" alt="{{ item.name }}" style="width:100%;border-radius:14px">
+    </div>
+    {% if item.image.endswith('.png') %}
+      <span class="status-delivered">Реалистичное фото (PNG)</span>
+    {% else %}
+      <span class="status-paid">SVG-заглушка — реалистичное фото ещё не сгенерировано</span>
+    {% endif %}
+    <form method="post" action="/admin/products/{{ item.id }}/generate-image">
+      <button class="btn btn-block" type="submit">Сгенерировать изображение (SDXL)</button>
+    </form>
+    <div class="note" style="margin-top:10px">
+      {% if gen_status %}
+        Статус: <b>{{ gen_status }}</b>. Обновляйте страницу, чтобы увидеть прогресс.
+      {% else %}
+        Генерация занимает ~40–60 секунд на RTX 5070. Доступен один слот одновременно.
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="admin-section">
+    <div class="section-head"><h2 class="section-title">Настройки товара</h2></div>
+    {% if override %}<div class="note" style="margin-bottom:12px">Есть ручные настройки (изменённые поля переопределяют каталог).</div>{% endif %}
+    <form method="post" action="/admin/products/{{ item.id }}">
+      <div class="form-row-2">
+        <div class="form-field">
+          <label>Цена, ₽</label>
+          <input type="number" name="price" min="1" step="1" required
+                 value="{{ override.price if override and override.price is not none else item.price }}">
+        </div>
+        <div class="form-field">
+          <label>Старая цена, ₽ (скидка)</label>
+          <input type="number" name="old_price" min="0" step="1"
+                 value="{{ override.old_price if override and override.old_price is not none else (item.old_price or '') }}">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-field">
+          <label>Наличие</label>
+          <label class="checkbox-line">
+            <input type="checkbox" name="in_stock" {{ 'checked' if (override.in_stock if override else item.in_stock) else '' }}>
+            В продаже
+          </label>
+        </div>
+        <div class="form-field">
+          <label>Остаток, шт.</label>
+          <input type="number" name="stock_qty" min="0" step="1"
+                 value="{{ override.stock_qty if override and override.stock_qty is not none else item.stock_qty }}">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-field">
+          <label>Бейдж</label>
+          <select name="badge">
+            <option value="">— без бейджа —</option>
+            {% for b in ['Скидка', 'Хит продаж', 'Новинка', 'Распродажа'] %}
+            <option value="{{ b }}" {{ 'selected' if (override.badge if override else item.badge) == b else '' }}>{{ b }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Акция</label>
+          <label class="checkbox-line">
+            <input type="checkbox" name="is_promo" {{ 'checked' if (override.is_promo if override else item.is_promo) else '' }}>
+            Участвует в акциях
+          </label>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn" type="submit" name="action" value="save">Сохранить</button>
+        {% if override %}
+        <button class="btn btn-ghost" type="submit" name="action" value="clear"
+                onclick="return confirm('Сбросить ручные настройки товара?')">Сбросить к каталогу</button>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+</div>
+
+<section class="admin-section">
+  <div class="section-head"><h2 class="section-title">Описание из каталога</h2></div>
+  <p class="admin-desc">{{ item.description }}</p>
+  {% if item.extra_fields %}
+  <table class="admin-table admin-kv">
+    <tbody>
+      {% for k, v in item.extra_fields.items() %}
+      <tr><th>{{ k }}</th><td>{{ v }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% endblock %}
