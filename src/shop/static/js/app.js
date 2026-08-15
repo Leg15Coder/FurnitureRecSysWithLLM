@@ -126,3 +126,67 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 6000);
   }
 });
+
+// Подсказки поиска в шапке
+document.addEventListener("DOMContentLoaded", () => {
+  const input = document.getElementById("search-input");
+  if (!input) return;
+  const form = input.closest("form");
+  form.classList.add("has-suggest");
+  const box = document.createElement("div");
+  box.className = "suggest";
+  form.appendChild(box);
+  let timer = null;
+
+  const render = (items) => {
+    box.innerHTML = "";
+    if (!items.length) {
+      box.classList.remove("show");
+      return;
+    }
+    items.forEach((it) => {
+      const a = document.createElement("a");
+      a.className = "suggest-item";
+      a.href = "/product/" + it.id;
+      const img = document.createElement("img");
+      img.src = it.image;
+      img.alt = "";
+      img.loading = "lazy";
+      const body = document.createElement("div");
+      const name = document.createElement("div");
+      name.className = "suggest-name";
+      name.textContent = it.name;
+      const cat = document.createElement("div");
+      cat.className = "suggest-cat";
+      cat.textContent = it.category + " · " + it.style;
+      body.append(name, cat);
+      const price = document.createElement("span");
+      price.className = "suggest-price";
+      price.textContent = it.price.toLocaleString("ru-RU") + " ₽";
+      a.append(img, body, price);
+      box.appendChild(a);
+    });
+    box.classList.add("show");
+  };
+
+  input.addEventListener("input", () => {
+    const q = input.value.trim();
+    clearTimeout(timer);
+    if (q.length < 2) {
+      box.classList.remove("show");
+      return;
+    }
+    timer = setTimeout(async () => {
+      try {
+        const data = await api("/api/catalog/suggest?q=" + encodeURIComponent(q));
+        render(data.items || []);
+      } catch (e) {
+        box.classList.remove("show");
+      }
+    }, 180);
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".header-search")) box.classList.remove("show");
+  });
+});

@@ -33,7 +33,7 @@
       </nav>
 
       <form class="header-search" action="/catalog" method="get">
-        <input type="search" name="q" placeholder="Поиск мебели..." value="{{ selected.q if selected else '' }}">
+        <input id="search-input" type="search" name="q" placeholder="Поиск мебели..." value="{{ selected.q if selected else '' }}" autocomplete="off">
         <button type="submit">Найти</button>
       </form>
 
