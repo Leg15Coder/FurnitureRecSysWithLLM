@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Оплата заказа №{{ order.id[:8] }} — МебельСтиль{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <span class="eyebrow">Оплата</span>
+  <h1 class="page-title">Оплата заказа №{{ order.id[:8] }}</h1>
+</div>
+
+<div class="admin-login-card" style="margin-top:26px">
+  <div class="summary" style="position:static">
+    <div class="summary-row"><span>Сумма к оплате</span><b class="accent-text">{{ order.total|money }} ₽</b></div>
+    <div class="summary-row"><span>Способ</span><span>{{ {'card': 'Банковская карта', 'sbp': 'СБП', 'cash': 'Наличные'}[method] }}</span></div>
+    <div class="summary-row"><span>Получатель</span><span>{{ order.full_name }}</span></div>
+    <div class="summary-row"><span>Доставка</span><span>{{ 'Курьером' if order.delivery_method == 'courier' else 'Самовывоз' }}</span></div>
+  </div>
+
+  <div class="note" style="margin:18px 0">Демо-режим: оплата выполняется мгновенно и без реального списания средств.</div>
+
+  <form method="post" action="/payment/mock/{{ order.id }}">
+    <button class="btn btn-block" type="submit" name="decision" value="pay">Оплатить {{ order.total|money }} ₽</button>
+  </form>
+  <form method="post" action="/payment/mock/{{ order.id }}">
+    <button class="btn btn-ghost btn-block" type="submit" name="decision" value="cancel" style="margin-top:10px">Отменить оплату</button>
+  </form>
+</div>
+
+{% endblock %}

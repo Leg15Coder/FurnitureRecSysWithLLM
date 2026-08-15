@@ -5,7 +5,7 @@ from .. import db
 from ..catalog import get_item
 from . import cart as cart_service
 
-ORDER_STATUSES = {"paid", "delivered", "cancelled"}
+ORDER_STATUSES = {"pending", "paid", "delivered", "cancelled"}
 
 
 def _enrich_item_lines(order_items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -34,7 +34,7 @@ def create_order(user_id: int, payload: Dict[str, Any]) -> Dict[str, Any]:
     db.execute(
         """INSERT INTO orders (id, user_id, status, total, full_name, email, phone,
                               address, comment, payment_method, delivery_method, created_at)
-           VALUES (?, ?, 'paid', ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))""",
+           VALUES (?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))""",
         (
             order_id, user_id, total,
             payload.get("full_name", ""), payload.get("email", ""),
@@ -65,6 +65,7 @@ def get_orders(user_id: int) -> List[Dict[str, Any]]:
         items = db.query("SELECT * FROM order_items WHERE order_id = ?", (o["id"],))
         o["items"] = _enrich_item_lines([dict(i) for i in items])
         o["items_count"] = sum(i["quantity"] for i in o["items"])
+        o["payment"] = _attach_payment(o["id"])
         orders.append(o)
     return orders
 
@@ -79,7 +80,14 @@ def get_order(user_id: int, order_id: str) -> Optional[Dict[str, Any]]:
     items = db.query("SELECT * FROM order_items WHERE order_id = ?", (o["id"],))
     o["items"] = _enrich_item_lines([dict(i) for i in items])
     o["items_count"] = sum(i["quantity"] for i in o["items"])
+    o["payment"] = _attach_payment(o["id"])
     return o
+
+
+def _attach_payment(order_id: str) -> Optional[Dict[str, Any]]:
+    from .payments import get_payment
+
+    return get_payment(order_id)
 
 
 def purchase_history(user_id: int) -> List[Dict[str, str]]:

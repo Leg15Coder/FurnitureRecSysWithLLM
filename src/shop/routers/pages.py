@@ -208,8 +208,58 @@ def checkout_post(
     except ValueError:
         return RedirectResponse("/cart", status_code=302)
 
-    resp = RedirectResponse(f"/orders/{order['id']}?success=1", status_code=302)
-    security.set_flashes(resp, ["Заказ успешно оформлен. Оплата выполнена."])
+    from ..services import payments as payments_service
+
+    if payment_method == "cash":
+        resp = RedirectResponse(f"/orders/{order['id']}?success=1", status_code=302)
+        security.set_flashes(resp, ["Заказ оформлен. Оплата при получении."])
+        return resp
+
+    return_url = f"{config.SITE_URL}/orders/{order['id']}?success=1"
+    payment = payments_service.create_payment(order["id"], order["total"], payment_method, return_url)
+    resp = RedirectResponse(payment["payment_url"], status_code=302)
+    security.set_flashes(resp, ["Заказ создан. Перейдите к оплате."])
+    return resp
+
+
+# ------------------------- Оплата (демо-страница) -------------------------
+
+@router.get("/payment/mock/{order_id}")
+def payment_mock_page(order_id: str, request: Request, method: str = "card"):
+    user = security.get_user_from_request(request)
+    if not user:
+        return RedirectResponse("/login?next=/orders", status_code=302)
+    order = orders_service.get_order(user["id"], order_id)
+    if not order:
+        raise HTTPException(status_code=404, detail="Заказ не найден")
+    if order["status"] != "pending":
+        return RedirectResponse(f"/orders/{order_id}", status_code=302)
+    return render(
+        request, "payment_mock.html", Response(), active="orders",
+        order=order, method=method,
+    )
+
+
+@router.post("/payment/mock/{order_id}")
+def payment_mock_post(order_id: str, request: Request, decision: str = Form("pay")):
+    user = security.get_user_from_request(request)
+    if not user:
+        return RedirectResponse("/login?next=/orders", status_code=302)
+    order = orders_service.get_order(user["id"], order_id)
+    if not order:
+        raise HTTPException(status_code=404, detail="Заказ не найден")
+
+    from ..services import payments as payments_service
+
+    if decision == "cancel":
+        payments_service.mark_cancelled(order_id)
+        resp = RedirectResponse(f"/orders/{order_id}", status_code=302)
+        security.set_flashes(resp, ["Оплата отменена."])
+        return resp
+
+    payments_service.mark_paid(order_id)
+    resp = RedirectResponse(f"/orders/{order_id}?success=1", status_code=302)
+    security.set_flashes(resp, ["Оплата успешно выполнена."])
     return resp
 
 

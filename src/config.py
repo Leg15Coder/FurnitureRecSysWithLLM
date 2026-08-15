@@ -52,6 +52,13 @@ CONTACT_HOURS = os.getenv("CONTACT_HOURS", "Пн–Вс, 9:00–21:00")
 CONTACT_TELEGRAM = os.getenv("CONTACT_TELEGRAM", "")
 CONTACT_VK = os.getenv("CONTACT_VK", "")
 
+# --- Payments ---
+# PAYMENT_PROVIDER = "mock" | "yookassa"
+PAYMENT_PROVIDER = os.getenv("PAYMENT_PROVIDER", "mock").lower()
+YOOKASSA_SHOP_ID = os.getenv("YOOKASSA_SHOP_ID", "")
+YOOKASSA_SECRET_KEY = os.getenv("YOOKASSA_SECRET_KEY", "")
+YOOKASSA_API_URL = os.getenv("YOOKASSA_API_URL", "https://api.yookassa.ru/v3")
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",

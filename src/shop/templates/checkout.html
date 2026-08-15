@@ -28,11 +28,12 @@
       <label>Адрес доставки</label>
       <input name="address" placeholder="Город, улица, дом, квартира">
     </div>
-    <div class="form-row-2">
+      <div class="form-row-2">
       <div class="form-field">
         <label>Способ оплаты</label>
         <select name="payment_method">
-          <option value="card">Банковская карта (онлайн)</option>
+          <option value="card">Банковская карта (Мир, Visa, MasterCard)</option>
+          <option value="sbp">СБП — по QR или ссылке</option>
           <option value="cash">Наличными при получении</option>
         </select>
       </div>
@@ -48,8 +49,8 @@
       <label>Комментарий к заказу</label>
       <textarea name="comment" rows="3" placeholder="Пожелания по доставке, времени звонка и т.п."></textarea>
     </div>
-    <button class="btn btn-block" type="submit" style="margin-top:6px">Оплатить и оформить заказ →</button>
-    <div class="note" style="text-align:center">Оплата в демо-режиме производится мгновенно и без реального списания средств.</div>
+    <button class="btn btn-block" type="submit" style="margin-top:6px">Оформить заказ →</button>
+    <div class="note" style="text-align:center">После оформления вы перейдёте к оплате. В демо-режиме оплата выполняется мгновенно и без реального списания средств.</div>
   </form>
 
   <aside class="summary">
