@@ -1,9 +1,15 @@
 import hashlib
-import html
 import json
 from typing import Any, Dict, List, Optional
 
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+
 from . import config
+
+_svg_env = Environment(
+    loader=FileSystemLoader(str(config.SHOP_DIR / "templates")),
+    autoescape=select_autoescape(["svg"]),
+)
 
 _catalog: List[Dict[str, Any]] = []
 _by_id: Dict[str, Dict[str, Any]] = {}
@@ -122,7 +128,7 @@ def load_catalog() -> List[Dict[str, Any]]:
     if _catalog:
         return _catalog
 
-    with open(config.CATALOG_JSON, "r", encoding="utf-8") as f:
+    with open(config.JSON_CATALOG_PATH, "r", encoding="utf-8") as f:
         raw = json.load(f)
 
     total = len(raw)
@@ -154,6 +160,15 @@ def facets() -> Dict[str, Any]:
     if not _facets:
         load_catalog()
     return _facets
+
+
+def parse_optional_int(value) -> Optional[int]:
+    if value is None or value == "":
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
 
 
 def search_items(category=None, style=None, color=None, q=None,
@@ -202,24 +217,11 @@ def svg_placeholder(item: Dict[str, Any]) -> str:
     idx = int(_hash01(f"{iid}:pal") * len(PALETTE))
     c1, c2 = PALETTE[idx % len(PALETTE)]
     emoji = EMOJI.get(item["category"], "🛋")
-    cat = html.escape(item["category"]).upper()
-    name = html.escape(item["name"][:42])
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="{c1}"/>
-      <stop offset="100%" stop-color="{c2}"/>
-    </linearGradient>
-  </defs>
-  <rect width="800" height="600" fill="url(#g)"/>
-  <circle cx="680" cy="70" r="230" fill="rgba(224,164,88,0.08)"/>
-  <circle cx="120" cy="560" r="180" fill="rgba(255,255,255,0.04)"/>
-  <rect x="56" y="56" width="688" height="488" rx="26" fill="none" stroke="rgba(224,164,88,0.35)" stroke-width="2"/>
-  <text x="400" y="308" font-family="Arial, Helvetica, sans-serif" font-size="150" text-anchor="middle" opacity="0.92">{emoji}</text>
-  <text x="400" y="432" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="600" letter-spacing="4" fill="rgba(236,236,239,0.62)" text-anchor="middle">{cat}</text>
-  <rect x="352" y="452" width="96" height="3" rx="1.5" fill="#e0a458"/>
-  <text x="400" y="492" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="bold" fill="#ececef" text-anchor="middle">{name}</text>
-</svg>'''
+    cat = item["category"].upper()
+    name = item["name"][:42]
+    return _svg_env.get_template("item_placeholder.svg").render(
+        c1=c1, c2=c2, emoji=emoji, cat=cat, name=name,
+    )
 
 
 def generate_placeholder_images(items: List[Dict[str, Any]]):

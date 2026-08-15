@@ -5,7 +5,7 @@ from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from .. import config, db, security
-from ..catalog import facets, get_item, search_items
+from ..catalog import facets, get_item, parse_optional_int, search_items
 from ..recommendations import StoreRecommendations
 from ..services import cart as cart_service
 from ..services import orders as orders_service
@@ -74,13 +74,15 @@ def catalog(
     style: Annotated[Optional[list[str]], Query()] = None,
     color: Annotated[Optional[list[str]], Query()] = None,
     q: Optional[str] = None,
-    price_min: Optional[int] = None,
-    price_max: Optional[int] = None,
+    price_min: Optional[str] = None,
+    price_max: Optional[str] = None,
     in_stock: bool = False,
     promo: bool = False,
     sort: str = "popular",
     page: int = 1,
 ):
+    price_min = parse_optional_int(price_min)
+    price_max = parse_optional_int(price_max)
     items, total, page, pages = search_items(
         category=category, style=style, color=color, q=q,
         price_min=price_min, price_max=price_max,

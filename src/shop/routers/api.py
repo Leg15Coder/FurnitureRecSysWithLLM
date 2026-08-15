@@ -3,7 +3,7 @@ from typing import Annotated, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 
 from .. import config, db, security
-from ..catalog import facets, get_item, search_items
+from ..catalog import facets, get_item, parse_optional_int, search_items
 from ..recommendations import StoreRecommendations
 from ..schemas import (CartAddIn, CartUpdateIn, LoginIn, OrderIn, PromoIn, RecommendIn, RegisterIn)
 from ..services import cart as cart_service
@@ -95,8 +95,8 @@ def list_items(
     style: Annotated[Optional[List[str]], Query()] = None,
     color: Annotated[Optional[List[str]], Query()] = None,
     q: Optional[str] = None,
-    price_min: Optional[int] = None,
-    price_max: Optional[int] = None,
+    price_min: Optional[str] = None,
+    price_max: Optional[str] = None,
     in_stock: bool = False,
     promo: bool = False,
     sort: str = "popular",
@@ -105,7 +105,7 @@ def list_items(
 ):
     items, total, page, pages = search_items(
         category=category, style=style, color=color, q=q,
-        price_min=price_min, price_max=price_max,
+        price_min=parse_optional_int(price_min), price_max=parse_optional_int(price_max),
         in_stock=in_stock, promo=promo, sort=sort, page=page, per_page=min(per_page, 60),
     )
     return {

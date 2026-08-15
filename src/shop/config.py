@@ -1,0 +1,26 @@
+"""Конфигурация магазина — общая конфигурация проекта (src.config)."""
+from src.config import *  # noqa: F401,F403
+from src.config import (  # noqa: F401
+    ADMIN_TOKEN,
+    BASE_DIR,
+    CONFIRM_TTL_HOURS,
+    DB_PATH,
+    DEV_SHOW_CONFIRMATION_LINK,
+    FLASH_COOKIE,
+    GUEST_CART_COOKIE,
+    JSON_CATALOG_PATH,
+    JWT_ALGORITHM,
+    PLACEHOLDER_DIR,
+    SECRET_KEY,
+    SESSION_COOKIE,
+    SESSION_TTL_HOURS,
+    SHOP_DIR,
+    SITE_URL,
+    SMTP_FROM,
+    SMTP_HOST,
+    SMTP_PASSWORD,
+    SMTP_PORT,
+    SMTP_USER,
+    SRC_DIR,
+    logger,
+)
