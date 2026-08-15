@@ -1,167 +1,67 @@
-## Архитектура проекта
+# 🛒 МебельСтиль — интернет-магазин мебели с ИИ-рекомендациями
 
-```
-├── data/
-│   ├── furniture_catalog_full.json
-│   └── chroma_db/
-├── src/
-│   ├── config.py
-│   ├── dependencies.py
-│   ├── recommender.py
-│   ├── main.py
-│   ├── routers/
-│   │   ├── catalog.py
-│   │   └── recommendations.py
-│   ├── schemas/
-│   │   ├── catalog.py
-│   │   └── recommendations.py
-│   └── services/
-│       └── catalog_service.py
-├── cards_generator.py
-└── vector_store.py
-```
-
----
-
-## Технологический стек
-
-- **Backend-фреймворк:** FastAPI
-- **Векторная СУБД:** ChromaDB (локальный Persistent-клиент)
-- **Эмбеддер:** SentenceTransformers
-- **Генеративный ИИ:** Google GenAI SDK
-- **Валидация:** Pydantic v2
-- **Сервер:** Uvicorn
-
----
-
-## Быстрый старт
-
-### 1. Подготовка окружения
-Клонируйте репозиторий и установите необходимые зависимости:
-```bash
-pip install -r requirements.txt
-```
-
-Создайте файл `.env` в корневом каталоге проекта и укажите ваш API-ключ Gemini:
-
-```env
-GEMINI_API_KEY=your_gemini_api_key_here
-```
-
-### 2. Генерация каталога мебели (Синтетический датасет)
-
-Запустите генератор для создания базы товаров. Он создаст JSON-файл в папке `data/`:
-
-```bash
-python cards_generator.py
-```
-
-### 3. Индексация данных в векторную БД
-
-Создайте векторные представления и запишите их в ChromaDB:
-
-```bash
-python vector_store.py
-```
-
-### 4. Запуск веб-сервера
-
-Запустите API-сервер:
-
-```bash
-python src/main.py
-```
-
-После этого интерактивная документация Swagger будет доступна по адресу: `http://127.0.0.1:8000/docs`
-
----
-
-## Описание API Эндпоинтов
-
-### 1. Каталог товаров (`/api/items`)
-
-* **POST `/**` - Добавить новый товар в каталог. Автоматически вычисляет эмбеддинг и сохраняет в векторную базу.
-* **GET `/{item_id}**` - Получить информацию о товаре по его ID.
-* **DELETE `/{item_id}**` - Удалить товар из векторной базы.
-
-### 2. Рекомендательная система (`/api/recommend`)
-
-* **POST `/**` - Сгенерировать персональные рекомендации.
-
-**Пример тела запроса (JSON):**
-
-```json
-{
-  "query": "Хочу подобрать что-то уютное в дополнение к моей спальне",
-  "context": {
-    "purchase_history": [
-      {
-        "id": "some-id-1",
-        "category": "Кровать",
-        "style": "Сканди",
-        "color": "Дуб сонома"
-      }
-    ],
-    "current_cart": []
-  },
-  "top_k": 3
-}
-```
-
----
-
-## Ключевые особенности проекта
-
-1. **Решена реальная бизнес-задача:** Система решает задачу рекомендации следующей покупки, убирая дублирующиеся категории и подбирая комплементарные товары.
-2. **Оптимальный RAG-пайплайн:** Выделены логические слои: сервис каталога товаров для подготовки текстов к эмбеддингам, Recommender для семантического поиска и генерации.
-3. **Масштабируемость:** Наличие CRUD-эндпоинтов для каталога позволяет динамически обновлять базу знаний RAG без перезапуска инференса.
-
----
-
-# 🛒 Интернет-магазин «МебельСтиль» (branch: `feature/store-web-shop`)
-
-Полноценный мебельный магазин с веб-интерфейсом, построенный поверх текущей RAG-рекомендательной системы
-(ChromaDB + Gemini). Каталог заполняется синтетическими данными из `data/furniture_catalog_full.json`
-и обогащается коммерческими атрибутами: цена, скидки, рейтинг, наличие, продажи.
+Полноценный мебельный интернет-магазин поверх RAG-рекомендательной системы
+(ChromaDB + Gemini). Каталог — синтетические данные из `data/furniture_catalog_full.json`,
+обогащённые коммерческими атрибутами (цена, скидки, рейтинг, наличие, продажи)
+и реалистичными фото, генерируемыми SDXL.
 
 ## Возможности
 
-- **Авторизация** — регистрация по email с письмом-подтверждением (токен в JWT). В демо-режиме ссылка
-  для подтверждения выводится в интерфейсе и в ответе API (`DEV_SHOW_CONFIRMATION_LINK=true`).
-  При наличии SMTP-параметров в `.env` письма отправляются по-настоящему.
-- **Каталог и карточки товаров** — карточка товара с фото-заглушками (SVG), характеристиками, отзывами.
-- **Фильтры товаров** — категория, стиль, цвет, цена, наличие, скидка, поиск по тексту, сортировка, пагинация.
-- **Корзина** — гостевая (с подписанной cookie) и пользовательская (SQLite), автоперенос при входе.
-- **Реклама** — баннеры-промо на главной, «Акции», административный API для управления промо.
-- **Покупки** — оформление заказа, имитация оплаты, история заказов, личный кабинет.
-- **Рекомендации ИИ** — основная система = `FurnitureRecommender` (RAG ChromaDB + Gemini):
-  персональный подбор на главной и в кабинете, «похожие товары» на карточке.
-  При недоступности Gemini/ML включается резервный подбор по метаданным.
+- **Авторизация** — регистрация по email с письмом-подтверждением (JWT-токен). В демо-режиме ссылка
+  выводится в интерфейсе и API (`DEV_SHOW_CONFIRMATION_LINK=true`); при SMTP-настройках — реальная отправка.
+- **Каталог и карточки товаров** — фильтры (категория, стиль, цвет, цена, наличие, скидка), поиск,
+  сортировка, пагинация, «похожие товары».
+- **Реалистичные изображения** — фото товаров генерируются SDXL (`stabilityai/stable-diffusion-xl-base-1.0`,
+  `enable_model_cpu_offload`, работает на 8 ГБ VRAM). Если PNG нет — показывается SVG-заглушка.
+- **Корзина** — гостевая (подписанная cookie) и пользовательская (SQLite), автоперенос при входе.
+- **Оплата** — заказы проходят стадии `pending → paid/cancelled`. Провайдер `mock` (демо-страница)
+  или **ЮKassa** (Мир / Visa / MasterCard / СБП) с вебхуком и возвратами.
+- **Вкладка «Акции»** — отдельная страница `/promo` с промо-баннерами и скидочными товарами.
+- **Подсказки поиска** — автодополнение в шапке (`/api/catalog/suggest`).
+- **Контакты** — телефон/email/адрес из `.env` (`CONTACT_*`), страница `/contacts` с формой (SMTP).
+- **Админ-панель** — `/admin` по токену `ADMIN_TOKEN`: дашборд, пользователи (бан), редактирование
+  товаров (цена/остаток/бейдж/акция с сохранением в БД), генерация фото товара из админки.
+- **Рекомендации ИИ** — `FurnitureRecommender` (RAG ChromaDB + Gemini `gemini-3.1-flash-lite`):
+  персональный подбор, «похожие товары». Резервный подбор по метаданным при недоступности Gemini.
+
+## Технологический стек
+
+FastAPI · Jinja2 · SQLite · Uvicorn · Pydantic v2 · ChromaDB · SentenceTransformers · Google GenAI SDK ·
+diffusers/torch (SDXL) · bcrypt/PyJWT · ЮKassa API
 
 ## Структура
 
 ```
-├── shop/                      # интернет-магазин
-│   ├── main.py                # FastAPI-приложение (включает и RAG-эндпоинты)
-│   ├── config.py              # конфигурация магазина
-│   ├── db.py                  # слой БД (SQLite)
-│   ├── catalog.py             # загрузка и обогащение синтетического каталога
-│   ├── security.py            # пароли (bcrypt), JWT, cookie, гостевая корзина
-│   ├── mail.py                # отправка писем (SMTP или dev-режим)
-│   ├── recommendations.py     # обёртка над src/recommender.py + резерв
-│   ├── schemas.py             # Pydantic-схемы
-│   ├── routers/
-│   │   ├── api.py             # REST API (JSON)
-│   │   └── pages.py           # веб-страницы (Jinja2)
-│   ├── services/
-│   │   ├── cart.py            # корзина
-│   │   ├── orders.py          # заказы и история покупок
-│   │   └── promo.py           # рекламные баннеры
-│   ├── templates/             # HTML-шаблоны
-│   └── static/                # CSS/JS/SVG-заглушки товаров
-├── tests/smoke_shop.py        # сквозной smoke-тест магазина
-├── run_shop.py                # запуск магазина
-└── requirements.txt
+data/                        # каталог JSON, chroma_db/, shop.db
+src/
+    config.py                # единый конфиг + logger (.env: ключи, SMTP, оплата, контакты)
+    main.py                  # RAG API (каталог, рекомендации)
+    recommender.py           # FurnitureRecommender (ChromaDB + Gemini)
+    vector_store.py          # пересборка векторной базы
+    schemas/                 # Pydantic-схемы RAG
+    shop/
+        main.py              # приложение магазина (включает RAG-роутеры)
+        db.py                # SQLite: users, cart_items, orders, order_items, promos,
+                             #        product_overrides, payments
+        catalog.py           # каталог, фильтры, пагинация, оверрайды, image url (PNG/SVG)
+        imagegen.py          # генерация фото SDXL (промпты, лок, переиспользуемый код)
+        security.py          # пароли, JWT, cookie, гостевая корзина, админ-сессии
+        mail.py              # SMTP / dev-режим
+        routers/
+            pages.py         # веб-страницы (в т.ч. /promo, /contacts, оплата)
+            api.py           # REST API (JSON)
+            admin.py         # админ-панель
+        services/
+            cart.py          # корзина
+            orders.py        # заказы, история покупок
+            payments.py      # оплата: mock / ЮKassa
+            promo.py         # промо-баннеры
+        templates/           # Jinja2-шаблоны (в т.ч. admin/, payment_mock.html)
+        static/              # CSS/JS, img/items/ (SVG-заглушки и PNG-фото)
+scripts/generate_images.py   # CLI-генерация фото товаров (SDXL)
+run_shop.py                  # запуск магазина (uvicorn, reload)
+tests/smoke_shop.py          # сквозной smoke-тест
+DEV_GUIDE.md                 # ветки, слияния, развёртывание, вывод в ПРОМ
 ```
 
 ## Быстрый старт
@@ -171,27 +71,59 @@ python -m venv .venv
 .venv\Scripts\activate        # Windows
 pip install -r requirements.txt
 
-python cards_generator.py     # синтетический каталог (data/furniture_catalog_full.json)
-python src/vector_store.py    # индексация в ChromaDB
+# 1. Каталог уже лежит в data/furniture_catalog_full.json; при необходимости:
+python src/vector_store.py    # индексация в ChromaDB (нужен GEMINI_API_KEY для рекомендаций)
 
-python run_shop.py            # магазин: http://127.0.0.1:8000
+# 2. Запуск магазина
+python run_shop.py            # http://127.0.0.1:8000
 ```
 
-Документация API (Swagger): `http://127.0.0.1:8000/docs`
+- Swagger/OpenAPI: `http://127.0.0.1:8000/docs`
+- Админ-панель: `http://127.0.0.1:8000/admin` (вход по `ADMIN_TOKEN`)
+
+### Генерация изображений товаров (SDXL)
+
+```bash
+# Все 120 товаров (по умолчанию 1024×1024, 25 шагов, ~1.5–2 ч на RTX 5070)
+.venv\Scripts\python.exe scripts\generate_images.py
+
+# Быстрее: конкретная категория, лимит, меньший размер
+.venv\Scripts\python.exe scripts\generate_images.py --category "Диваны" --limit 5 --steps 20 --width 768 --height 768
+
+# Принудительно перегенерировать / обогащать промпты через Ollama (llama3)
+.venv\Scripts\python.exe scripts\generate_images.py --overwrite --use-ollama
+```
+
+После генерации перезапустите сервер — каталог отдаст PNG вместо SVG-заглушек.
 
 ## Переменные окружения (.env)
 
 ```env
-GEMINI_API_KEY=...                # ключ Gemini (для рекомендаций)
+GEMINI_API_KEY=...                # ключ Gemini (рекомендации)
 SECRET_KEY=random-secret          # подпись JWT/cookie
+ADMIN_TOKEN=                      # вход в админ-панель /admin
 DEV_SHOW_CONFIRMATION_LINK=true   # показывать ссылку подтверждения в демо-режиме
-SITE_URL=http://127.0.0.1:8000    # базовый URL для ссылок в письмах
-SMTP_HOST=                        # если задан — письма уходят по SMTP
+SITE_URL=http://127.0.0.1:8000    # базовый URL для ссылок и оплаты
+
+# Почта (письма-подтверждения, сообщения с /contacts)
+SMTP_HOST=
 SMTP_PORT=587
 SMTP_USER=
 SMTP_PASSWORD=
 SMTP_FROM=shop@furniture.local
-ADMIN_TOKEN=                      # токен для управления промо (X-Admin-Token)
+
+# Контакты в футере и на /contacts
+CONTACT_EMAIL=shop@furniture.local
+CONTACT_PHONE=+7 (495) 000-00-00
+CONTACT_ADDRESS=г. Москва, ул. Мебельная, 1
+CONTACT_HOURS=Пн–Вс, 9:00–21:00
+CONTACT_TELEGRAM=
+CONTACT_VK=
+
+# Оплата: mock (демо) или yookassa (Мир/Visa/СБП)
+PAYMENT_PROVIDER=mock
+YOOKASSA_SHOP_ID=
+YOOKASSA_SECRET_KEY=
 ```
 
 ## API магазина
@@ -203,19 +135,24 @@ ADMIN_TOKEN=                      # токен для управления пр�
 | GET | `/api/auth/me` | Текущий пользователь |
 | GET | `/api/catalog/items` | Каталог с фильтрами и пагинацией |
 | GET | `/api/catalog/items/{id}` | Товар |
-| GET | `/api/catalog/filters` | Доступные фильтры (фацеты) |
+| GET | `/api/catalog/filters` | Фацеты фильтров |
+| GET | `/api/catalog/suggest` | Подсказки поиска |
 | GET/POST/PATCH/DELETE | `/api/cart...` | Корзина (гостевая и пользовательская) |
-| POST | `/api/orders` | Оформление заказа |
+| POST | `/api/orders` | Оформление заказа (создаёт платёж) |
 | GET | `/api/orders`, `/api/orders/{id}` | Заказы |
+| POST | `/api/payments/webhook` | Вебхук ЮKassa (события оплаты) |
 | POST | `/api/recommendations` | ИИ-рекомендации под пользователя |
 | GET | `/api/recommendations/similar/{id}` | Похожие товары |
-| GET/POST/PATCH/DELETE | `/api/promos` | Рекламные баннеры (запись — с `X-Admin-Token`) |
+| GET/POST/PATCH/DELETE | `/api/promos` | Промо-баннеры (запись — с `X-Admin-Token`) |
 
-Оригинальные RAG-эндпоинты (`/api/items`, `/api/recommend`) по-прежнему доступны на том же сервере.
+Оригинальные RAG-эндпоинты (`/api/items`, `/api/recommend`) доступны на том же сервере.
 
 ## Проверка
 
 ```bash
-python tests/smoke_shop.py     # сквозной тест: страницы, фильтры, авторизация, корзина, заказ, рекомендации
+python tests/smoke_shop.py     # страницы, фильтры, авторизация, корзина, заказ, оплата, рекомендации
 ```
 
+## Развёртывание и развитие
+
+План слияния веток, продакшен-конфигурация и чек-лист вывода в ПРОМ — в [`DEV_GUIDE.md`](DEV_GUIDE.md).
