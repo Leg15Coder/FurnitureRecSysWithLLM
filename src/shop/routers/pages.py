@@ -107,6 +107,21 @@ def catalog(
     )
 
 
+# ------------------------- Promo -------------------------
+
+@router.get("/promo")
+def promo(request: Request, page: int = 1):
+    items, total, page, pages = search_items(
+        promo=True, sort="discount", page=page, per_page=12,
+    )
+    promos = promo_service.get_active_promos()
+    return render(
+        request, "promo.html", Response(), active="promo",
+        items=items, total=total, page=page, pages=pages,
+        promos=promos, cat_facets=facets(),
+    )
+
+
 # ------------------------- Product -------------------------
 
 @router.get("/product/{item_id}")
