@@ -1,0 +1,84 @@
+{% extends "admin/base.html" %}
+{% block title %}Дашборд — админ-панель{% endblock %}
+{% block content %}
+<div class="page-head">
+  <span class="eyebrow">Сводка</span>
+  <h1 class="page-title">Дашборд</h1>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card"><span class="stat-value">{{ stats.users }}</span><span class="stat-label">Пользователей</span></div>
+  <div class="stat-card"><span class="stat-value">{{ stats.orders }}</span><span class="stat-label">Заказов</span></div>
+  <div class="stat-card"><span class="stat-value">{{ stats.revenue|money }} ₽</span><span class="stat-label">Выручка</span></div>
+  <div class="stat-card"><span class="stat-value">{{ stats.products }}</span><span class="stat-label">Товаров</span></div>
+</div>
+
+<div class="admin-grid-2">
+  <section class="admin-section">
+    <div class="section-head">
+      <h2 class="section-title">Последние пользователи</h2>
+      <a class="link-btn" href="/admin/users">Все пользователи →</a>
+    </div>
+    {% if recent_users %}
+    <table class="admin-table">
+      <thead><tr><th>ID</th><th>Имя</th><th>Email</th><th>Заказов</th></tr></thead>
+      <tbody>
+        {% for u in recent_users|reverse %}
+        <tr>
+          <td>{{ u.id }}</td>
+          <td>{{ u.name }}</td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.orders_count }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><p>Пользователей пока нет.</p></div>
+    {% endif %}
+  </section>
+
+  <section class="admin-section">
+    <div class="section-head">
+      <h2 class="section-title">Последние заказы</h2>
+      <a class="link-btn" href="/admin/users">К пользователям →</a>
+    </div>
+    {% if recent_orders %}
+    <table class="admin-table">
+      <thead><tr><th>№</th><th>Сумма</th><th>Статус</th><th>Дата</th></tr></thead>
+      <tbody>
+        {% for o in recent_orders %}
+        <tr>
+          <td>{{ o.id[:8] }}…</td>
+          <td>{{ o.total|money }} ₽</td>
+          <td><span class="status-paid">{{ o.status }}</span></td>
+          <td>{{ o.created_at[:16] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><p>Заказов пока нет.</p></div>
+    {% endif %}
+  </section>
+</div>
+
+{% if gen_status %}
+<section class="admin-section">
+  <div class="section-head">
+    <h2 class="section-title">Статусы генерации изображений</h2>
+  </div>
+  <table class="admin-table">
+    <thead><tr><th>Товар</th><th>Статус</th></tr></thead>
+    <tbody>
+      {% for pid, st in gen_status.items() %}
+      <tr>
+        <td><a href="/admin/products/{{ pid }}">{{ pid[:8] }}…</a></td>
+        <td>{{ st }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

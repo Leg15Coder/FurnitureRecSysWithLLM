@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+import hmac
 from typing import Any, Dict, List, Optional
 
 import bcrypt
@@ -10,6 +11,7 @@ from . import config, db
 
 _cart_serializer = URLSafeSerializer(config.SECRET_KEY, salt="shop-cart")
 _flash_serializer = URLSafeTimedSerializer(config.SECRET_KEY, salt="shop-flash")
+_admin_serializer = URLSafeSerializer(config.SECRET_KEY, salt="shop-admin")
 
 
 def hash_password(password: str) -> str:
@@ -90,7 +92,10 @@ def get_user_from_request(request: Request):
     row = db.query("SELECT * FROM users WHERE id = ?", (user_id,), one=True)
     if not row:
         return None
-    return dict(row)
+    user = dict(row)
+    if user.get("is_banned"):
+        return None
+    return user
 
 
 def current_user_optional(request: Request) -> Optional[Dict[str, Any]]:
@@ -161,3 +166,37 @@ def pop_flashes(request: Request) -> List[str]:
         return data if isinstance(data, list) else []
     except Exception:
         return []
+
+
+# ------------------------- Admin sessions -------------------------
+
+def verify_admin_token(token: str) -> bool:
+    expected = config.ADMIN_TOKEN
+    if not expected:
+        return False
+    return hmac.compare_digest(token.strip(), expected)
+
+
+def create_admin_session() -> str:
+    return _admin_serializer.dumps({"admin": True})
+
+
+def is_admin_session(request: Request) -> bool:
+    raw = request.cookies.get(config.ADMIN_COOKIE)
+    if not raw:
+        return False
+    try:
+        data = _admin_serializer.loads(raw)
+        return data.get("admin") is True
+    except Exception:
+        return False
+
+
+def set_admin_cookie(response: Response, active: bool = True):
+    if active:
+        response.set_cookie(
+            config.ADMIN_COOKIE, create_admin_session(),
+            max_age=60 * 60 * 24, httponly=True, samesite="lax",
+        )
+    else:
+        response.delete_cookie(config.ADMIN_COOKIE)

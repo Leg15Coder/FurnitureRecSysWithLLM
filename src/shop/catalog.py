@@ -13,7 +13,9 @@ _svg_env = Environment(
 
 _catalog: List[Dict[str, Any]] = []
 _by_id: Dict[str, Dict[str, Any]] = {}
+_raw_items: List[Dict[str, Any]] = []
 _facets: Dict[str, Any] = {}
+_overrides: Dict[str, Dict[str, Any]] = {}
 
 STANDARD_KEYS = {"ID", "Категория", "Стиль", "Цвет", "Название", "Габариты", "Описание", "Вес"}
 
@@ -69,6 +71,39 @@ def _image_url(iid: str) -> str:
     return f"/static/img/items/{iid}.svg"
 
 
+def _load_overrides() -> Dict[str, Dict[str, Any]]:
+    global _overrides
+    try:
+        from . import db
+        _overrides = db.get_product_overrides()
+    except Exception:
+        _overrides = {}
+    return _overrides
+
+
+def _apply_override(item: Dict[str, Any], ovr: Dict[str, Any]) -> None:
+    if not ovr:
+        return
+    if ovr.get("price") is not None:
+        item["price"] = int(ovr["price"])
+    if ovr.get("old_price") is not None:
+        item["old_price"] = int(ovr["old_price"])
+    if ovr.get("in_stock") is not None:
+        item["in_stock"] = bool(ovr["in_stock"])
+    if ovr.get("stock_qty") is not None:
+        item["stock_qty"] = int(ovr["stock_qty"])
+    if ovr.get("badge"):
+        item["badge"] = ovr["badge"]
+    if ovr.get("is_promo") is not None:
+        item["is_promo"] = bool(ovr["is_promo"])
+        if item["is_promo"] and not item["old_price"]:
+            item["old_price"] = int(round(item["price"] * 1.2 / 100) * 100)
+        elif not item["is_promo"]:
+            item["old_price"] = None
+    if item["is_promo"]:
+        item["badge"] = item["badge"] or "Скидка"
+
+
 def _enrich(item: Dict[str, Any], idx: int, total: int) -> Dict[str, Any]:
     iid = item["ID"]
 
@@ -104,7 +139,7 @@ def _enrich(item: Dict[str, Any], idx: int, total: int) -> Dict[str, Any]:
         item.get("Описание", ""), item.get("Габариты", "")
     ]).lower()
 
-    return {
+    enriched = {
         "id": iid,
         "name": item.get("Название", "Без названия"),
         "category": item.get("Категория", ""),
@@ -127,16 +162,20 @@ def _enrich(item: Dict[str, Any], idx: int, total: int) -> Dict[str, Any]:
         "search_text": search_text,
         "index": idx,
     }
+    _apply_override(enriched, _overrides.get(iid))
+    return enriched
 
 
 def load_catalog() -> List[Dict[str, Any]]:
-    global _catalog, _by_id, _facets
+    global _catalog, _by_id, _facets, _raw_items
     if _catalog:
         return _catalog
 
     with open(config.JSON_CATALOG_PATH, "r", encoding="utf-8") as f:
         raw = json.load(f)
 
+    _raw_items = raw
+    _load_overrides()
     total = len(raw)
     _catalog = [_enrich(item, idx, total) for idx, item in enumerate(raw)]
     _by_id = {it["id"]: it for it in _catalog}
@@ -160,6 +199,31 @@ def get_item(item_id: str) -> Optional[Dict[str, Any]]:
     if not _by_id:
         load_catalog()
     return _by_id.get(item_id)
+
+
+def reload_catalog() -> None:
+    global _catalog, _by_id, _facets
+    _catalog = []
+    _by_id = {}
+    _facets = {}
+    load_catalog()
+
+
+def refresh_item(item_id: str) -> Optional[Dict[str, Any]]:
+    if not _by_id:
+        load_catalog()
+    item = _by_id.get(item_id)
+    if not item:
+        return None
+    idx = item["index"]
+    raw_item = _raw_items[idx] if idx < len(_raw_items) else None
+    if raw_item is None:
+        return item
+    _load_overrides()
+    fresh = _enrich(raw_item, idx, len(_raw_items))
+    _catalog[idx] = fresh
+    _by_id[item_id] = fresh
+    return fresh
 
 
 def facets() -> Dict[str, Any]:

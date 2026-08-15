@@ -28,6 +28,7 @@ JWT_ALGORITHM = "HS256"
 SESSION_COOKIE = "shop_session"
 GUEST_CART_COOKIE = "shop_guest_cart"
 FLASH_COOKIE = "shop_flash"
+ADMIN_COOKIE = "shop_admin"
 SESSION_TTL_HOURS = 24 * 7
 CONFIRM_TTL_HOURS = 24
 
